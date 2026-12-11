@@ -1,0 +1,27 @@
+My name is Umair Ahmed, Software Engineer by prfession graduated from Comsats University, Islamabad in 2019.
+
+i have started working professionally on freelance platform Fiverr / Upwork since 2017.
+
+i also worked in tech industry (diyatech,I.S.B and konwledge platform, I.S.B) but then preferred to work full time on freelance platforms like fiverr / upwork or with direct clients.
+
+my fiverr profile is: www.fiverr.com/umair1611
+
+i have experience in typescript, Java, C++, C#, Python, javascript, php, and some algorithmic forex / stock trading software developement specific langauges like mql4 / mql5 / pinescript.
+
+i have also worked in frameworks / software design patterns / architectures like MVC, ASP.net, multithreaded prorgamming, publisher / subscriber / broadcaster software design pattern.
+
+my core interests is programming i prefer to invest more time in practical coding and iterative software developement lifecycle instead of investing too much time in requirement engineering and planning.
+
+And now a days with the help of AI agents, it becomes more efficient and less effort to give end user a basic protoype version of software and then build software based on user feedback with necessary guidance / suggestions provided by me as software developer if user wants our input in how we design overall system.
+
+i have alot of domain knowledge about global forex / stock indices trading using algo trading bots / indicators / professional tools for this domain.
+
+Besides this i have experience to work on caching software i.e NCache and e-learning software i.e SmartLearn
+
+Feel free to contact me for any fruitful conversation.
+
+email = umair161197@yahoo.com 
+
+whatsapp # +923170840447
+
+telegram @umair1611
