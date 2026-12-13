@@ -1093,11 +1093,9 @@
         </div>
       </div>
 
-      <!-- FormSubmit emails each message to the address in "action" -->
-      <form class="contact-form reveal" id="contact-form" action="https://formsubmit.co/fa21-rcs-029@isbstudent.comsats.edu.pk" method="POST">
-        <input type="hidden" name="_subject" value="New message from your portfolio"/>
-        <input type="hidden" name="_template" value="table"/>
-        <input class="form-trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+      <!-- The address in "action" is used when the message cannot be sent from the page -->
+      <form class="contact-form reveal" id="contact-form" action="mailto:fa21-rcs-029@isbstudent.comsats.edu.pk" method="POST" enctype="text/plain">
+        <input class="form-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true"/>
         <div class="form-row">
           <div class="form-field">
             <label for="cf-name">Name</label>
@@ -1155,7 +1153,10 @@
     });
   });
 
-  // Contact form: send without leaving the page
+  // Contact form. Web3Forms emails each message to the mailbox this key belongs to.
+  // Without a key, or if sending fails, the visitor gets the same message ready for email or WhatsApp.
+  const WEB3FORMS_KEY = '';
+  const SUBJECT = 'New message from your portfolio';
   const form = document.getElementById('contact-form');
   const formStatus = form.querySelector('.form-status');
   const sendButton = form.querySelector('.submit-btn');
@@ -1163,24 +1164,48 @@
     formStatus.className = 'form-status ' + kind;
     formStatus.innerHTML = html;
   };
+  const otherWays = (data) => {
+    const text = encodeURIComponent([
+      'Name: ' + data.name,
+      'Email: ' + data.email,
+      'Project type: ' + (data.project_type || '-'),
+      'Budget: ' + (data.budget || '-'),
+      '',
+      data.message,
+    ].join('\n'));
+    return {
+      mail: form.action + '?subject=' + encodeURIComponent(SUBJECT) + '&body=' + text.replaceAll('%0A', '%0D%0A'),
+      whatsapp: 'https://wa.me/923170840447?text=' + text,
+    };
+  };
+  const offerOtherWays = (kind, intro, links) => showStatus(kind,
+    intro + ' Send it by <a href="' + links.mail + '">email</a> or <a href="' + links.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>.');
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const links = otherWays(data);
+    if (!WEB3FORMS_KEY) {
+      offerOtherWays('', 'Your message is ready.', links);
+      window.location.href = links.mail;
+      return;
+    }
     sendButton.disabled = true;
     showStatus('', 'Sending…');
     try {
-      const response = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
-        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: SUBJECT, from_name: 'Portfolio', ...data }),
+        signal: AbortSignal.timeout(20000),
       });
       const result = await response.json();
-      if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || response.status);
+      if (!response.ok || result.success !== true) throw new Error(result.message || response.status);
       form.reset();
       showStatus('sent', 'Thank you, your message was sent. I will reply by email.');
     } catch (error) {
       console.warn('Contact form:', error.message);
-      showStatus('failed', 'Your message could not be sent. Please write to me on <a href="https://wa.me/923170840447" target="_blank" rel="noopener">WhatsApp</a> or by <a href="mailto:umair161197@yahoo.com">email</a>.');
+      offerOtherWays('failed', 'Your message could not be sent from here.', links);
     } finally {
       sendButton.disabled = false;
     }
