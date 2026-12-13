@@ -1109,8 +1109,11 @@
         </div>
       </div>
 
-      <!-- The address in "action" is used when the message cannot be sent from the page -->
-      <form class="contact-form reveal" id="contact-form" action="mailto:umair161197@yahoo.com" method="POST" enctype="text/plain">
+      <!-- Web3Forms emails each message to the mailbox that the access key belongs to. The key is public by design. -->
+      <form class="contact-form reveal" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="95286085-08c1-4001-98a1-3ecc93986071"/>
+        <input type="hidden" name="subject" value="New message from your portfolio"/>
+        <input type="hidden" name="from_name" value="Portfolio"/>
         <input class="form-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true"/>
         <div class="form-row">
           <div class="form-field">
@@ -1169,10 +1172,8 @@
     });
   });
 
-  // Contact form. Web3Forms emails each message to the mailbox this key belongs to (the key is public by design).
-  // If sending fails, the visitor gets the same message ready for email or WhatsApp.
-  const WEB3FORMS_KEY = '95286085-08c1-4001-98a1-3ecc93986071';
-  const SUBJECT = 'New message from your portfolio';
+  // Contact form: send without leaving the page.
+  // If that fails, the visitor gets the same message ready for email or WhatsApp.
   const form = document.getElementById('contact-form');
   const formStatus = form.querySelector('.form-status');
   const sendButton = form.querySelector('.submit-btn');
@@ -1190,7 +1191,7 @@
       data.message.replace(/\r\n/g, '\n'),
     ].join('\n'));
     return {
-      mail: form.action + '?subject=' + encodeURIComponent(SUBJECT) + '&body=' + text.replaceAll('%0A', '%0D%0A'),
+      mail: 'mailto:umair161197@yahoo.com?subject=' + encodeURIComponent(data.subject) + '&body=' + text.replaceAll('%0A', '%0D%0A'),
       whatsapp: 'https://wa.me/923170840447?text=' + text,
     };
   };
@@ -1203,10 +1204,10 @@
     sendButton.disabled = true;
     showStatus('', 'Sending…');
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch(form.action, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: SUBJECT, from_name: 'Portfolio', ...data }),
+        body: JSON.stringify(data),
         signal: AbortSignal.timeout(20000),
       });
       const result = await response.json();
