@@ -18,6 +18,14 @@ i have alot of domain knowledge about global forex / stock indices trading using
 
 Besides this i have experience to work on caching software i.e NCache and e-learning software i.e SmartLearn
 
+## Recent project: AI Legal Assistant
+
+A Windows desktop app that answers legal questions with sources, reviews contracts and drafts documents. Built with Electron, React, NestJS, PostgreSQL with pgvector, LangChain and an AI model that runs on the project's own server.
+
+See how it works and how it was built: [github.com/umair1611/ai-legal-assistant](https://github.com/umair1611/ai-legal-assistant)
+
+## Contact
+
 Feel free to contact me for any fruitful conversation.
 
 email = umair161197@yahoo.com 

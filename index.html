@@ -347,6 +347,51 @@
     letter-spacing: 0.05em;
   }
 
+  /* A project shown with its real screen, across both columns */
+  .project-wide {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    color: inherit;
+    text-decoration: none;
+  }
+  .project-wide .project-info {
+    position: static;
+    align-self: center;
+    padding: 40px;
+    background: none;
+  }
+  .project-wide .project-visual {
+    position: relative;
+    inset: auto;
+    order: 2;
+    border-left: 1px solid var(--line);
+  }
+  .project-wide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+  .project-points {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .project-points li { padding: 8px 0; border-top: 1px solid var(--line); }
+  .project-link {
+    display: inline-block;
+    margin-top: 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
   /* Abstract visuals */
   .v-orb {
     position: absolute;
@@ -727,6 +772,9 @@
     section { padding: 80px 24px; }
     .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
     .projects-grid, .reel-grid, .services-grid, .testimonials { grid-template-columns: 1fr; }
+    .project-wide { grid-template-columns: 1fr; }
+    .project-wide .project-info { padding: 32px 24px; }
+    .project-wide .project-visual { order: 0; border-left: 0; border-bottom: 1px solid var(--line); aspect-ratio: 16/10; }
     .hero-meta { flex-wrap: wrap; gap: 12px; font-size: 10px; }
     .scroll-cue { display: none; }
     .contact { padding: 80px 24px; }
@@ -1013,6 +1061,27 @@
         </div>
       </div>
     </div>
+
+    <!-- Project 5: AI Legal Assistant -->
+    <a class="project project-wide reveal" href="https://github.com/umair1611/ai-legal-assistant" target="_blank" rel="noopener">
+      <div class="project-visual">
+        <img src="images/ai-legal-assistant.webp" width="1600" height="1000" loading="lazy" alt="The app answering a legal question, with the sources listed under the answer"/>
+      </div>
+      <div class="project-info">
+        <div class="project-num">PROJECT 005</div>
+        <h3 class="project-title">AI Legal Assistant</h3>
+        <p class="project-desc">A desktop app that answers legal questions and shows its sources, reviews contracts and drafts documents. The AI model runs on the project's own server, so nothing goes to an outside AI service.</p>
+        <ul class="project-points">
+          <li>Searches 62,571 pages of law by meaning and by exact words</li>
+          <li>Reads PDF, Word, scans and photos, and exports to Word and PDF</li>
+          <li>Encrypted files, English and Spanish, 1,025 automated tests</li>
+        </ul>
+        <div class="project-tech">
+          <span>Electron</span><span>React</span><span>NestJS</span><span>PostgreSQL</span><span>pgvector</span><span>LangChain</span><span>Ollama</span>
+        </div>
+        <span class="project-link">See how it was built on GitHub →</span>
+      </div>
+    </a>
 
   </div>
 </section>
