@@ -24,6 +24,12 @@ A Windows desktop app that answers legal questions with sources, reviews contrac
 
 See how it works and how it was built: [github.com/umair1611/ai-legal-assistant](https://github.com/umair1611/ai-legal-assistant)
 
+## Recent project: Gold Scalping EA for MetaTrader 5
+
+An Expert Advisor that trades gold (XAUUSD) on the 1-minute chart. It has its own signal indicator, risk per trade in money, daily loss and profit limits, a news filter, and a second EA that can open the opposite trades on another account at the same time. Written in MQL5.
+
+Interested in an EA like this? Contact me for a demo version, for example through the [contact form](https://umair1611.github.io/#contact) or on Telegram @umair1611.
+
 ## Contact
 
 Feel free to contact me for any fruitful conversation.
