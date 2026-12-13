@@ -16,7 +16,7 @@ And now a days with the help of AI agents, it becomes more efficient and less ef
 
 i have alot of domain knowledge about global forex / stock indices trading using algo trading bots / indicators / professional tools for this domain.
 
-Besides this i have experience to work on caching software i.e NCache and e-learning software i.e SmartLearn
+Besides this i have experience to work on caching software i.e NCache and e-learning software i.e Learn Smart
 
 ## Recent project: AI Legal Assistant
 

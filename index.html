@@ -292,6 +292,21 @@
     transform: translateY(-2px);
   }
 
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .facts dd {
+    margin-top: 8px;
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
   /* ---------- EXPERIENCE ---------- */
   .experience-grid {
     display: grid;
@@ -299,10 +314,11 @@
     gap: 80px;
     align-items: start;
   }
-  .timeline { list-style: none; }
+  .timeline { list-style: none; margin: 20px 0 56px; }
+  .timeline:last-child { margin-bottom: 0; }
   .timeline li {
     display: grid;
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 150px 1fr;
     gap: 24px;
     padding: 24px 0;
     border-top: 1px solid var(--line);
@@ -314,18 +330,18 @@
     color: var(--accent);
     padding-top: 7px;
   }
-  .timeline h3, .step h3 {
+  .timeline h3, .step h3, .project-list h3 {
     font-family: var(--serif);
     font-size: 22px;
     font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.3;
   }
-  .timeline p, .step p {
+  .timeline p, .step p, .project-list p, .skills-note {
     color: var(--text-dim);
     font-size: 15px;
-    margin-top: 6px;
   }
+  .timeline p, .step p { margin-top: 6px; }
   .block-title {
     font-family: var(--mono);
     font-size: 11px;
@@ -335,6 +351,7 @@
     text-transform: uppercase;
   }
   .block-title + .skills { margin-top: 14px; margin-bottom: 32px; }
+  .skills-note { margin: -16px 0 32px; }
   .steps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -344,7 +361,7 @@
     border: 1px solid var(--line);
   }
   .step { background: var(--bg); padding: 32px 28px; }
-  .how-i-work { margin-top: 72px; }
+  .facts, .how-i-work, .earlier-projects { margin-top: 72px; }
 
   /* ---------- PROJECTS ---------- */
   .projects-grid {
@@ -445,6 +462,16 @@
     font-size: 14px;
   }
   .project-points li { padding: 8px 0; border-top: 1px solid var(--line); }
+  .project-list { list-style: none; margin-top: 20px; border-bottom: 1px solid var(--line); }
+  .project-list li {
+    display: grid;
+    grid-template-columns: 90px 1fr 1.3fr 190px;
+    gap: 32px;
+    align-items: baseline;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  .project-list .project-tech { justify-content: flex-end; }
   .project-link {
     display: inline-block;
     margin-top: 24px;
@@ -452,83 +479,6 @@
     font-size: 12px;
     letter-spacing: 0.08em;
     color: var(--accent);
-  }
-
-  /* ---------- SERVICES ---------- */
-  .services-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-  .service {
-    border: 1px solid var(--line);
-    padding: 40px 32px;
-    background: var(--bg-soft);
-    position: relative;
-    transition: all 0.4s;
-  }
-  .service:hover { border-color: var(--line-strong); transform: translateY(-4px); }
-  .service.featured {
-    border-color: var(--accent);
-    background: linear-gradient(180deg, rgba(212,165,116,0.04) 0%, transparent 100%);
-  }
-  .service.featured::before {
-    content: 'Most Popular';
-    position: absolute;
-    top: -10px; right: 24px;
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    background: var(--accent);
-    color: var(--bg);
-    padding: 4px 12px;
-  }
-  .service-tier {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-dim);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-  }
-  .service-name {
-    font-family: var(--serif);
-    font-size: 32px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
-  }
-  .service-price {
-    font-family: var(--serif);
-    font-size: 20px;
-    font-style: italic;
-    color: var(--accent);
-    margin-bottom: 24px;
-  }
-  .service-desc {
-    font-size: 14px;
-    color: var(--text-dim);
-    margin-bottom: 24px;
-    line-height: 1.6;
-  }
-  .service ul {
-    list-style: none;
-  }
-  .service li {
-    font-size: 13px;
-    color: var(--text);
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .service li::before {
-    content: '→';
-    color: var(--accent);
-    font-family: var(--mono);
-    flex-shrink: 0;
   }
 
   /* ---------- REVIEWS ---------- */
@@ -758,9 +708,12 @@
     .nav-links a::before { content: none; }
     section { padding: 80px 24px; }
     .about-grid, .experience-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
-    .projects-grid, .steps, .services-grid, .testimonials { grid-template-columns: 1fr; }
+    .projects-grid, .steps, .testimonials, .project-list li { grid-template-columns: 1fr; }
     .timeline li { grid-template-columns: 1fr; gap: 4px; }
-    .how-i-work { margin-top: 48px; }
+    .facts, .how-i-work, .earlier-projects { margin-top: 48px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .project-list li { gap: 6px; }
+    .project-list .project-tech { justify-content: flex-start; margin-top: 8px; }
     .project-wide { grid-template-columns: 1fr; }
     .project-wide .project-info { padding: 32px 24px; }
     .project-wide .project-visual { order: 0; border-left: 0; border-bottom: 1px solid var(--line); aspect-ratio: 16/10; }
@@ -780,7 +733,6 @@
     <a href="#about">About</a>
     <a href="#experience">Experience</a>
     <a href="#work">Work</a>
-    <a href="#services">Services</a>
     <a href="#reviews">Reviews</a>
     <a href="#contact">Contact</a>
   </div>
@@ -844,6 +796,13 @@
       </div>
     </div>
   </div>
+
+  <dl class="facts reveal">
+    <div><dt class="block-title">Based in</dt><dd>Islamabad, Pakistan</dd></div>
+    <div><dt class="block-title">Nationality</dt><dd>Pakistani</dd></div>
+    <div><dt class="block-title">Degree</dt><dd>BS Software Engineering</dd></div>
+    <div><dt class="block-title">Work</dt><dd>Remote, mostly for clients in the US and Europe</dd></div>
+  </dl>
 </section>
 
 <!-- ============ EXPERIENCE ============ -->
@@ -852,43 +811,56 @@
   <h2 class="section-title">From the tech industry to <em><span style="white-space:nowrap">full-time</span> freelance</em>.</h2>
 
   <div class="experience-grid">
-    <ul class="timeline reveal">
-      <li>
-        <span class="timeline-label">2017 — now</span>
-        <div>
-          <h3>Freelance software engineer</h3>
-          <p>Fiverr, Upwork and direct clients.</p>
-        </div>
-      </li>
-      <li>
-        <span class="timeline-label">Domain</span>
-        <div>
-          <h3>Forex and stock index trading</h3>
-          <p>Strong knowledge of the global markets: algorithmic trading bots, indicators and professional trading tools.</p>
-        </div>
-      </li>
-      <li>
-        <span class="timeline-label">Industry</span>
-        <div>
-          <h3>Diyatech, Islamabad</h3>
-          <p>Caching software: NCache.</p>
-        </div>
-      </li>
-      <li>
-        <span class="timeline-label">Industry</span>
-        <div>
-          <h3>Knowledge Platform, Islamabad</h3>
-          <p>E-learning software: SmartLearn.</p>
-        </div>
-      </li>
-      <li>
-        <span class="timeline-label">Education</span>
-        <div>
-          <h3>COMSATS University, Islamabad</h3>
-          <p>Graduated in 2019.</p>
-        </div>
-      </li>
-    </ul>
+    <div class="reveal">
+      <h3 class="block-title">Work experience</h3>
+      <ul class="timeline">
+        <li>
+          <span class="timeline-label">2020 — now</span>
+          <div>
+            <h3>Freelance software engineer</h3>
+            <p>Remote work, mostly for clients in the US and Europe. On Fiverr and Upwork since 2017, and with direct clients.</p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-label">Dec 2019 — Jul 2020</span>
+          <div>
+            <h3>Software Engineer</h3>
+            <p>Knowledge Platform, Islamabad. Worked on Learn Smart, its e-learning software, and built ASP.NET MVC applications with MS SQL, ADO.NET and stored procedures.</p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-label">Aug — Nov 2019</span>
+          <div>
+            <h3>Quality Assurance Intern</h3>
+            <p>Diyatech, Islamabad. Worked in the quality department on NCache, an in-memory cache for ASP.NET and Java applications.</p>
+          </div>
+        </li>
+      </ul>
+      <h3 class="block-title">Education</h3>
+      <ul class="timeline">
+        <li>
+          <span class="timeline-label">2015 — 2019</span>
+          <div>
+            <h3>BS Software Engineering</h3>
+            <p>COMSATS University, Islamabad. CGPA 3.10 / 4.0.</p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-label">2013 — 2015</span>
+          <div>
+            <h3>FSc Pre-Engineering</h3>
+            <p>Punjab College of I.T, Rawalpindi. 846 / 1100 marks.</p>
+          </div>
+        </li>
+        <li>
+          <span class="timeline-label">2011 — 2013</span>
+          <div>
+            <h3>Matric, Computer Science</h3>
+            <p>Federal Model Secondary School, Rawalpindi. 887 / 1050 marks.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
 
     <div class="reveal">
       <h3 class="block-title">Languages</h3>
@@ -900,6 +872,10 @@
         <span class="skill">C++</span>
         <span class="skill">C#</span>
         <span class="skill">PHP</span>
+        <span class="skill">SQL</span>
+        <span class="skill">HTML</span>
+        <span class="skill">CSS</span>
+        <span class="skill">Bash</span>
       </div>
       <h3 class="block-title">Trading</h3>
       <div class="skills">
@@ -907,25 +883,47 @@
         <span class="skill">MQL5</span>
         <span class="skill">Pine Script</span>
       </div>
+      <p class="skills-note">Strong knowledge of the global forex and stock index markets: algorithmic trading bots, indicators and professional trading tools.</p>
       <h3 class="block-title">Architecture</h3>
       <div class="skills">
         <span class="skill">MVC</span>
+        <span class="skill">Layered architecture</span>
         <span class="skill">Multithreaded programming</span>
         <span class="skill">Publisher / subscriber / broadcaster</span>
       </div>
-      <h3 class="block-title">Frameworks and tools</h3>
+      <h3 class="block-title">Web</h3>
       <div class="skills">
         <span class="skill">ASP.NET</span>
+        <span class="skill">Web Forms</span>
+        <span class="skill">ADO.NET</span>
         <span class="skill">React</span>
         <span class="skill">Next.js</span>
         <span class="skill">Node.js</span>
+        <span class="skill">Bootstrap</span>
+        <span class="skill">WordPress</span>
+      </div>
+      <h3 class="block-title">Desktop and mobile</h3>
+      <div class="skills">
+        <span class="skill">WPF</span>
+        <span class="skill">JavaFX</span>
+        <span class="skill">Swing</span>
+        <span class="skill">Electron</span>
+        <span class="skill">Android</span>
         <span class="skill">React Native</span>
         <span class="skill">Flutter</span>
-        <span class="skill">Electron</span>
-        <span class="skill">TensorFlow</span>
-        <span class="skill">PyTorch</span>
+      </div>
+      <h3 class="block-title">Data and AI</h3>
+      <div class="skills">
+        <span class="skill">MS SQL</span>
         <span class="skill">PostgreSQL</span>
         <span class="skill">MongoDB</span>
+        <span class="skill">Machine learning</span>
+        <span class="skill">TensorFlow</span>
+        <span class="skill">PyTorch</span>
+      </div>
+      <h3 class="block-title">Servers</h3>
+      <div class="skills">
+        <span class="skill">Linux</span>
         <span class="skill">Docker</span>
         <span class="skill">AWS</span>
       </div>
@@ -954,7 +952,7 @@
 <!-- ============ PROJECTS ============ -->
 <section id="work">
   <div class="section-label">03 — Selected Work</div>
-  <h2 class="section-title">A recent build, <em>start to finish</em>.</h2>
+  <h2 class="section-title">Eleven projects, <em>from trading bots to legal AI</em>.</h2>
 
   <div class="projects-grid">
 
@@ -980,65 +978,77 @@
     </a>
 
   </div>
-</section>
 
-<!-- ============ SERVICES ============ -->
-<section id="services">
-  <div class="section-label">04 — Services & Pricing</div>
-  <h2 class="section-title">Work together, <em>on your terms</em>.</h2>
-
-  <div class="services-grid">
-
-    <div class="service reveal">
-      <div class="service-tier">Tier 01</div>
-      <h3 class="service-name">Starter</h3>
-      <div class="service-price">from <em>$500</em></div>
-      <p class="service-desc">Quick-turn projects, MVPs, and focused feature builds. Ideal for solopreneurs and early-stage startups.</p>
-      <ul>
-        <li>Landing pages & static sites</li>
-        <li>Single TradingView indicator</li>
-        <li>Python scripts & automation</li>
-        <li>1 week turnaround</li>
-        <li>Email support</li>
-      </ul>
-    </div>
-
-    <div class="service featured reveal">
-      <div class="service-tier">Tier 02</div>
-      <h3 class="service-name">Professional</h3>
-      <div class="service-price">from <em>$2,500</em></div>
-      <p class="service-desc">Full-scale web platforms, custom EAs, and AI-powered applications with end-to-end ownership.</p>
-      <ul>
-        <li>Full-stack web applications</li>
-        <li>Multi-strategy MT4/MT5 EAs</li>
-        <li>iOS / Android mobile apps</li>
-        <li>AI model training & deployment</li>
-        <li>3–6 week delivery</li>
-        <li>Priority Slack support</li>
-      </ul>
-    </div>
-
-    <div class="service reveal">
-      <div class="service-tier">Tier 03</div>
-      <h3 class="service-name">Bespoke</h3>
-      <div class="service-price"><em>Let's talk</em></div>
-      <p class="service-desc">Long-term engagements, complex systems, and dedicated retainer arrangements for serious builders.</p>
-      <ul>
-        <li>End-to-end product engineering</li>
-        <li>Trading infrastructure at scale</li>
-        <li>Custom AI / ML pipelines</li>
-        <li>Team augmentation</li>
-        <li>Ongoing maintenance & SLA</li>
-        <li>Monthly retainer</li>
-      </ul>
-    </div>
-
+  <div class="earlier-projects reveal">
+    <h3 class="block-title">More projects</h3>
+    <ul class="project-list">
+      <li>
+        <span class="timeline-label">Trading</span>
+        <h3>Forex Trading Automation</h3>
+        <p>Trading robots for MetaTrader that open, manage and close trades by fixed rules.</p>
+        <div class="project-tech"><span>MQL4</span><span>MQL5</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Web</span>
+        <h3>Order Management System</h3>
+        <p>A web application for entering customer orders and following their status.</p>
+        <div class="project-tech"><span>ASP.NET</span><span>Web Forms</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Web</span>
+        <h3>Employee Management System</h3>
+        <p>A web application for adding, finding and updating employee records.</p>
+        <div class="project-tech"><span>ASP.NET</span><span>MVC</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Android</span>
+        <h3>Smart Dialler</h3>
+        <p>A calling app with smart dialling features, built as my final-year university project.</p>
+        <div class="project-tech"><span>Java</span><span>Python</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Android</span>
+        <h3>Weather App</h3>
+        <p>Shows the weather for a chosen place, using an online weather service.</p>
+        <div class="project-tech"><span>Android</span><span>Weather API</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Android</span>
+        <h3>URL Data Reader</h3>
+        <p>Loads the content of a web address and shows it on the phone.</p>
+        <div class="project-tech"><span>Android</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Desktop</span>
+        <h3>Restaurant Management System</h3>
+        <p>Handles the daily work of a restaurant, such as the menu, orders and bills.</p>
+        <div class="project-tech"><span>Java</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Desktop</span>
+        <h3>Jameel Traders Inventory Management</h3>
+        <p>Keeps track of the products and stock of a trading company.</p>
+        <div class="project-tech"><span>Java</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Desktop</span>
+        <h3>Team Management System</h3>
+        <p>Organises team members and their work in one place.</p>
+        <div class="project-tech"><span>C#</span><span>WPF</span></div>
+      </li>
+      <li>
+        <span class="timeline-label">Desktop</span>
+        <h3>Encryption and Decryption Tool</h3>
+        <p>Encrypts data and turns it back into readable form.</p>
+        <div class="project-tech"><span>Java</span></div>
+      </li>
+    </ul>
   </div>
 </section>
 
 <!-- ============ REVIEWS ============ -->
 <section id="reviews">
-  <div class="section-label">05 — Reviews</div>
+  <div class="section-label">04 — Reviews</div>
   <h2 class="section-title">Rated 5.0 by <em>clients on Fiverr</em>.</h2>
 
   <div class="testimonials">
@@ -1067,7 +1077,7 @@
 <!-- ============ CONTACT ============ -->
 <section class="contact" id="contact">
   <div class="contact-inner">
-    <div class="section-label">06 — Contact</div>
+    <div class="section-label">05 — Contact</div>
     <div class="contact-grid">
 
       <div class="reveal">
@@ -1087,6 +1097,12 @@
           <a class="contact-link" href="https://www.fiverr.com/umair1611" target="_blank" rel="noopener">
             <span>Fiverr</span><span>fiverr.com/umair1611 →</span>
           </a>
+          <a class="contact-link" href="https://www.upwork.com/freelancers/~01b1aeaae399cfd1e8?mp_source=share" target="_blank" rel="noopener">
+            <span>Upwork</span><span>View my profile →</span>
+          </a>
+          <a class="contact-link" href="https://www.linkedin.com/in/umair1611/" target="_blank" rel="noopener">
+            <span>LinkedIn</span><span>linkedin.com/in/umair1611 →</span>
+          </a>
           <a class="contact-link" href="https://github.com/umair1611" target="_blank" rel="noopener">
             <span>GitHub</span><span>github.com/umair1611 →</span>
           </a>
@@ -1094,7 +1110,7 @@
       </div>
 
       <!-- The address in "action" is used when the message cannot be sent from the page -->
-      <form class="contact-form reveal" id="contact-form" action="mailto:fa21-rcs-029@isbstudent.comsats.edu.pk" method="POST" enctype="text/plain">
+      <form class="contact-form reveal" id="contact-form" action="mailto:umair161197@yahoo.com" method="POST" enctype="text/plain">
         <input class="form-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true"/>
         <div class="form-row">
           <div class="form-field">
@@ -1112,7 +1128,7 @@
         </div>
         <div class="form-field">
           <label for="cf-budget">Budget Range</label>
-          <input id="cf-budget" name="budget" type="text" placeholder="$2k – $10k"/>
+          <input id="cf-budget" name="budget" type="text" placeholder="Optional"/>
         </div>
         <div class="form-field">
           <label for="cf-message">Tell me about it</label>
@@ -1153,9 +1169,9 @@
     });
   });
 
-  // Contact form. Web3Forms emails each message to the mailbox this key belongs to.
-  // Without a key, or if sending fails, the visitor gets the same message ready for email or WhatsApp.
-  const WEB3FORMS_KEY = '';
+  // Contact form. Web3Forms emails each message to the mailbox this key belongs to (the key is public by design).
+  // If sending fails, the visitor gets the same message ready for email or WhatsApp.
+  const WEB3FORMS_KEY = '95286085-08c1-4001-98a1-3ecc93986071';
   const SUBJECT = 'New message from your portfolio';
   const form = document.getElementById('contact-form');
   const formStatus = form.querySelector('.form-status');
@@ -1178,18 +1194,12 @@
       whatsapp: 'https://wa.me/923170840447?text=' + text,
     };
   };
-  const offerOtherWays = (kind, intro, links) => showStatus(kind,
-    intro + ' Send it by <a href="' + links.mail + '">email</a> or <a href="' + links.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>.');
+  const offerOtherWays = (links) => showStatus('failed', 'Your message could not be sent from here. Send it by '
+    + '<a href="' + links.mail + '">email</a> or <a href="' + links.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a>.');
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    const links = otherWays(data);
-    if (!WEB3FORMS_KEY) {
-      offerOtherWays('', 'Your message is ready.', links);
-      window.location.href = links.mail;
-      return;
-    }
     sendButton.disabled = true;
     showStatus('', 'Sending…');
     try {
@@ -1205,7 +1215,7 @@
       showStatus('sent', 'Thank you, your message was sent. I will reply by email.');
     } catch (error) {
       console.warn('Contact form:', error.message);
-      offerOtherWays('failed', 'Your message could not be sent from here.', links);
+      offerOtherWays(otherWays(data));
     } finally {
       sendButton.disabled = false;
     }
