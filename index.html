@@ -4,6 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Umair Ahmed — Full-Stack Engineer</title>
+<meta name="description" content="Umair Ahmed, software engineer. Trading bots and indicators for MT4, MT5 and TradingView, AI assistants, desktop, web and mobile apps. Rated 5.0 on Fiverr." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://umair1611.github.io/" />
+<meta property="og:title" content="Umair Ahmed — Full-Stack Engineer" />
+<meta property="og:description" content="Trading bots and indicators, AI assistants, desktop, web and mobile apps. Rated 5.0 on Fiverr." />
+<meta property="og:image" content="https://umair1611.github.io/images/social-preview.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' text-anchor='middle' fill='%23d4a574'%3EU%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@300;400;500&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -284,6 +292,60 @@
     transform: translateY(-2px);
   }
 
+  /* ---------- EXPERIENCE ---------- */
+  .experience-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .timeline { list-style: none; }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 24px;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+  }
+  .timeline li:last-child { border-bottom: 1px solid var(--line); }
+  .timeline-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    padding-top: 7px;
+  }
+  .timeline h3, .step h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .timeline p, .step p {
+    color: var(--text-dim);
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  .block-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .block-title + .skills { margin-top: 14px; margin-bottom: 32px; }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin-top: 20px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .step { background: var(--bg); padding: 32px 28px; }
+  .how-i-work { margin-top: 72px; }
+
   /* ---------- PROJECTS ---------- */
   .projects-grid {
     display: grid;
@@ -392,105 +454,6 @@
     color: var(--accent);
   }
 
-  /* Abstract visuals */
-  .v-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(40px);
-    opacity: 0.7;
-    animation: drift 8s ease-in-out infinite;
-  }
-  @keyframes drift {
-    0%, 100% { transform: translate(0,0) scale(1); }
-    50% { transform: translate(20px,-20px) scale(1.1); }
-  }
-  .v-mesh {
-    position: absolute;
-    inset: 0;
-    opacity: 0.5;
-  }
-
-  /* ---------- SHOWREEL ---------- */
-  .reel-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-  .reel-card {
-    position: relative;
-    aspect-ratio: 9/16;
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    overflow: hidden;
-    cursor: pointer;
-    transition: all 0.5s;
-  }
-  .reel-card:hover { transform: scale(1.02); border-color: var(--accent); }
-  .reel-visual {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-  .reel-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 24px;
-    z-index: 2;
-  }
-  .reel-play {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 64px; height: 64px;
-    border: 1px solid rgba(255,255,255,0.4);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(8px);
-    background: rgba(255,255,255,0.05);
-    transition: all 0.3s;
-    z-index: 3;
-  }
-  .reel-card:hover .reel-play {
-    border-color: var(--accent);
-    background: rgba(212,165,116,0.1);
-    transform: translate(-50%, -50%) scale(1.1);
-  }
-  .reel-play::after {
-    content: '';
-    width: 0; height: 0;
-    border-left: 12px solid var(--text);
-    border-top: 8px solid transparent;
-    border-bottom: 8px solid transparent;
-    margin-left: 4px;
-  }
-  .reel-tag {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--accent);
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-  .reel-title {
-    font-family: var(--serif);
-    font-size: 22px;
-    font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-  .reel-meta {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--text-dim);
-    margin-top: 8px;
-  }
-
   /* ---------- SERVICES ---------- */
   .services-grid {
     display: grid;
@@ -568,7 +531,23 @@
     flex-shrink: 0;
   }
 
-  /* ---------- TESTIMONIALS ---------- */
+  /* ---------- REVIEWS ---------- */
+  .review-score {
+    padding: 40px;
+    border: 1px solid var(--line);
+    background: var(--bg-soft);
+  }
+  .review-count {
+    font-family: var(--serif);
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin: 16px 0 12px;
+  }
+  .review-score p { color: var(--text-dim); font-size: 15px; }
+  .review-score a { text-decoration: none; }
+  .review-score a:hover { color: var(--text); }
   .testimonials {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -607,11 +586,6 @@
     gap: 16px;
     border-top: 1px solid var(--line);
     padding-top: 20px;
-  }
-  .author-avatar {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    flex-shrink: 0;
   }
   .author-info { flex: 1; }
   .author-name {
@@ -698,6 +672,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
   }
   .form-field label {
     font-family: var(--mono);
@@ -708,6 +683,7 @@
   }
   .form-field input,
   .form-field textarea {
+    width: 100%;
     background: transparent;
     border: none;
     border-bottom: 1px solid var(--line-strong);
@@ -740,8 +716,16 @@
     background: var(--text);
     transform: translateY(-2px);
   }
+  .submit-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+  .form-trap { display: none; }
+  .form-status { min-height: 24px; font-size: 15px; color: var(--text-dim); }
+  .form-status.sent { color: #4ade80; }
+  .form-status.failed { color: #f0a3a3; }
+  .form-status a { color: var(--accent); }
 
   /* Footer */
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
   footer {
     padding: 32px 48px;
     border-top: 1px solid var(--line);
@@ -767,17 +751,23 @@
 
   /* Responsive */
   @media (max-width: 900px) {
-    nav { padding: 16px 24px; }
-    .nav-links { display: none; }
+    html { scroll-padding-top: 32px; }
+    nav { padding: 14px 24px; flex-wrap: wrap; gap: 10px; }
+    .nav-links { width: 100%; justify-content: space-between; gap: 8px; overflow-x: auto; }
+    .nav-links a { font-size: 11px; }
+    .nav-links a::before { content: none; }
     section { padding: 80px 24px; }
-    .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
-    .projects-grid, .reel-grid, .services-grid, .testimonials { grid-template-columns: 1fr; }
+    .about-grid, .experience-grid, .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+    .projects-grid, .steps, .services-grid, .testimonials { grid-template-columns: 1fr; }
+    .timeline li { grid-template-columns: 1fr; gap: 4px; }
+    .how-i-work { margin-top: 48px; }
     .project-wide { grid-template-columns: 1fr; }
     .project-wide .project-info { padding: 32px 24px; }
     .project-wide .project-visual { order: 0; border-left: 0; border-bottom: 1px solid var(--line); aspect-ratio: 16/10; }
     .hero-meta { flex-wrap: wrap; gap: 12px; font-size: 10px; }
     .scroll-cue { display: none; }
     .contact { padding: 80px 24px; }
+    .form-row { grid-template-columns: 1fr; gap: 20px; }
     footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
   }
 </style>
@@ -788,9 +778,10 @@
   <div class="logo">Umair <span>Ahmed.</span></div>
   <div class="nav-links">
     <a href="#about">About</a>
+    <a href="#experience">Experience</a>
     <a href="#work">Work</a>
-    <a href="#reel">Reel</a>
     <a href="#services">Services</a>
+    <a href="#reviews">Reviews</a>
     <a href="#contact">Contact</a>
   </div>
 </nav>
@@ -816,7 +807,7 @@
   <div class="hero-bottom">
     <div class="hero-status">
       <span class="pulse"></span>
-      <span>Available for new projects · Q3 2026</span>
+      <span>Available for new projects</span>
     </div>
     <div class="scroll-cue">SCROLL ↓</div>
   </div>
@@ -829,16 +820,105 @@
 
   <div class="about-grid">
     <div class="about-body reveal">
-      <p>I'm a full-stack engineer with industry experience at companies like <strong style="color:var(--accent);font-weight:500">Alachisoft / Diyatech</strong> and <strong style="color:var(--accent);font-weight:500">Knowledge Platform</strong> — but for most of my career, I've worked remotely with clients worldwide through Fiverr and Upwork since 2017.</p>
+      <p>I'm a software engineer, graduated from <strong style="color:var(--accent);font-weight:500">COMSATS University</strong>, Islamabad in 2019. I've worked with clients worldwide through Fiverr and Upwork since 2017.</p>
+      <p>I also worked in the tech industry in Islamabad, at <strong style="color:var(--accent);font-weight:500">Diyatech (Alachisoft)</strong> and <strong style="color:var(--accent);font-weight:500">Knowledge Platform</strong>, before I chose to work full time on Fiverr and Upwork and with direct clients.</p>
       <p>My work spans web development, MT4/MT5 and TradingView indicator and EA development, mobile applications for iOS and Android, desktop software, Python-based data scraping and analysis, and the training and deployment of custom AI models — built around what each client actually needs.</p>
+    </div>
 
+    <div class="stats reveal">
+      <div class="stat">
+        <div class="stat-num">9+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">790+</div>
+        <div class="stat-label">Fiverr Reviews</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5.0</div>
+        <div class="stat-label">Fiverr Rating</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Cups of Chai</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<section id="experience">
+  <div class="section-label">02 — Experience & Skills</div>
+  <h2 class="section-title">From the tech industry to <em><span style="white-space:nowrap">full-time</span> freelance</em>.</h2>
+
+  <div class="experience-grid">
+    <ul class="timeline reveal">
+      <li>
+        <span class="timeline-label">2017 — now</span>
+        <div>
+          <h3>Freelance software engineer</h3>
+          <p>Fiverr, Upwork and direct clients.</p>
+        </div>
+      </li>
+      <li>
+        <span class="timeline-label">Domain</span>
+        <div>
+          <h3>Forex and stock index trading</h3>
+          <p>Strong knowledge of the global markets: algorithmic trading bots, indicators and professional trading tools.</p>
+        </div>
+      </li>
+      <li>
+        <span class="timeline-label">Industry</span>
+        <div>
+          <h3>Diyatech, Islamabad</h3>
+          <p>Caching software: NCache.</p>
+        </div>
+      </li>
+      <li>
+        <span class="timeline-label">Industry</span>
+        <div>
+          <h3>Knowledge Platform, Islamabad</h3>
+          <p>E-learning software: SmartLearn.</p>
+        </div>
+      </li>
+      <li>
+        <span class="timeline-label">Education</span>
+        <div>
+          <h3>COMSATS University, Islamabad</h3>
+          <p>Graduated in 2019.</p>
+        </div>
+      </li>
+    </ul>
+
+    <div class="reveal">
+      <h3 class="block-title">Languages</h3>
       <div class="skills">
+        <span class="skill">TypeScript</span>
+        <span class="skill">JavaScript</span>
+        <span class="skill">Python</span>
+        <span class="skill">Java</span>
+        <span class="skill">C++</span>
+        <span class="skill">C#</span>
+        <span class="skill">PHP</span>
+      </div>
+      <h3 class="block-title">Trading</h3>
+      <div class="skills">
+        <span class="skill">MQL4</span>
+        <span class="skill">MQL5</span>
+        <span class="skill">Pine Script</span>
+      </div>
+      <h3 class="block-title">Architecture</h3>
+      <div class="skills">
+        <span class="skill">MVC</span>
+        <span class="skill">Multithreaded programming</span>
+        <span class="skill">Publisher / subscriber / broadcaster</span>
+      </div>
+      <h3 class="block-title">Frameworks and tools</h3>
+      <div class="skills">
+        <span class="skill">ASP.NET</span>
         <span class="skill">React</span>
         <span class="skill">Next.js</span>
         <span class="skill">Node.js</span>
-        <span class="skill">Python</span>
-        <span class="skill">MQL4 / MQL5</span>
-        <span class="skill">Pine Script</span>
         <span class="skill">React Native</span>
         <span class="skill">Flutter</span>
         <span class="skill">Electron</span>
@@ -850,23 +930,22 @@
         <span class="skill">AWS</span>
       </div>
     </div>
+  </div>
 
-    <div class="stats reveal">
-      <div class="stat">
-        <div class="stat-num">9+</div>
-        <div class="stat-label">Years Experience</div>
+  <div class="how-i-work reveal">
+    <h3 class="block-title">How I work</h3>
+    <div class="steps">
+      <div class="step">
+        <h3>A prototype first</h3>
+        <p>With the help of AI agents I can show you a basic working version early, with less effort.</p>
       </div>
-      <div class="stat">
-        <div class="stat-num">200+</div>
-        <div class="stat-label">Projects Shipped</div>
+      <div class="step">
+        <h3>Built on your feedback</h3>
+        <p>Programming is my core interest. I put my time into practical coding and short iterations instead of long requirement and planning phases.</p>
       </div>
-      <div class="stat">
-        <div class="stat-num">5★</div>
-        <div class="stat-label">Client Rating</div>
-      </div>
-      <div class="stat">
-        <div class="stat-num">∞</div>
-        <div class="stat-label">Cups of Chai</div>
+      <div class="step">
+        <h3>Guidance when you want it</h3>
+        <p>If you'd like my input, I suggest how the whole system should be designed.</p>
       </div>
     </div>
   </div>
@@ -874,201 +953,18 @@
 
 <!-- ============ PROJECTS ============ -->
 <section id="work">
-  <div class="section-label">02 — Selected Work</div>
-  <h2 class="section-title">A curated set of <em>recent builds</em>.</h2>
+  <div class="section-label">03 — Selected Work</div>
+  <h2 class="section-title">A recent build, <em>start to finish</em>.</h2>
 
   <div class="projects-grid">
 
-    <!-- Project 1: Trading Bot -->
-    <div class="project reveal">
-      <div class="project-visual">
-        <svg width="100%" height="100%" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <radialGradient id="g1a" cx="30%" cy="40%">
-              <stop offset="0%" stop-color="#d4a574" stop-opacity="0.8"/>
-              <stop offset="100%" stop-color="#d4a574" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="g1b" cx="70%" cy="60%">
-              <stop offset="0%" stop-color="#6b8aff" stop-opacity="0.6"/>
-              <stop offset="100%" stop-color="#6b8aff" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="line1" x1="0" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#d4a574" stop-opacity="0"/>
-              <stop offset="50%" stop-color="#d4a574" stop-opacity="1"/>
-              <stop offset="100%" stop-color="#d4a574" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="450" fill="#0a0a0c"/>
-          <circle cx="180" cy="180" r="200" fill="url(#g1a)"/>
-          <circle cx="420" cy="270" r="180" fill="url(#g1b)"/>
-          <!-- Candlestick chart abstract -->
-          <g opacity="0.6" transform="translate(60, 180)">
-            <line x1="0" y1="40" x2="40" y2="0" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="40" y1="0" x2="80" y2="60" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="80" y1="60" x2="120" y2="30" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="120" y1="30" x2="160" y2="80" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="160" y1="80" x2="200" y2="20" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="200" y1="20" x2="240" y2="50" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="240" y1="50" x2="280" y2="10" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="280" y1="10" x2="320" y2="40" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="320" y1="40" x2="360" y2="-10" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="360" y1="-10" x2="400" y2="20" stroke="#d4a574" stroke-width="1.5"/>
-            <line x1="400" y1="20" x2="440" y2="-30" stroke="#d4a574" stroke-width="1.5"/>
-            <circle cx="440" cy="-30" r="4" fill="#d4a574"/>
-          </g>
-        </svg>
-      </div>
-      <div class="project-info">
-        <div class="project-num">PROJECT 001</div>
-        <h3 class="project-title">QuantPulse — MT5 EA</h3>
-        <p class="project-desc">A multi-strategy Expert Advisor for MetaTrader 5 with adaptive risk management and real-time TradingView signal integration.</p>
-        <div class="project-tech">
-          <span>MQL5</span><span>Python</span><span>WebSocket</span><span>TradingView API</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Project 2: AI Platform -->
-    <div class="project reveal">
-      <div class="project-visual">
-        <svg width="100%" height="100%" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <radialGradient id="g2a" cx="50%" cy="50%">
-              <stop offset="0%" stop-color="#c45a8a" stop-opacity="0.7"/>
-              <stop offset="100%" stop-color="#c45a8a" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="600" height="450" fill="#0a0a0c"/>
-          <circle cx="300" cy="225" r="220" fill="url(#g2a)"/>
-          <!-- Neural network nodes -->
-          <g opacity="0.7">
-            <!-- Layer 1 -->
-            <circle cx="120" cy="120" r="4" fill="#c45a8a"/>
-            <circle cx="120" cy="225" r="4" fill="#c45a8a"/>
-            <circle cx="120" cy="330" r="4" fill="#c45a8a"/>
-            <!-- Layer 2 -->
-            <circle cx="300" cy="90" r="4" fill="#fff"/>
-            <circle cx="300" cy="180" r="4" fill="#fff"/>
-            <circle cx="300" cy="270" r="4" fill="#fff"/>
-            <circle cx="300" cy="360" r="4" fill="#fff"/>
-            <!-- Layer 3 -->
-            <circle cx="480" cy="150" r="4" fill="#c45a8a"/>
-            <circle cx="480" cy="225" r="4" fill="#c45a8a"/>
-            <circle cx="480" cy="300" r="4" fill="#c45a8a"/>
-            <!-- Connections -->
-            <g stroke="#c45a8a" stroke-width="0.5" opacity="0.4">
-              <line x1="120" y1="120" x2="300" y2="90"/>
-              <line x1="120" y1="120" x2="300" y2="180"/>
-              <line x1="120" y1="120" x2="300" y2="270"/>
-              <line x1="120" y1="225" x2="300" y2="90"/>
-              <line x1="120" y1="225" x2="300" y2="180"/>
-              <line x1="120" y1="225" x2="300" y2="270"/>
-              <line x1="120" y1="225" x2="300" y2="360"/>
-              <line x1="120" y1="330" x2="300" y2="180"/>
-              <line x1="120" y1="330" x2="300" y2="270"/>
-              <line x1="120" y1="330" x2="300" y2="360"/>
-              <line x1="300" y1="90" x2="480" y2="150"/>
-              <line x1="300" y1="180" x2="480" y2="150"/>
-              <line x1="300" y1="180" x2="480" y2="225"/>
-              <line x1="300" y1="270" x2="480" y2="225"/>
-              <line x1="300" y1="270" x2="480" y2="300"/>
-              <line x1="300" y1="360" x2="480" y2="300"/>
-            </g>
-          </g>
-        </svg>
-      </div>
-      <div class="project-info">
-        <div class="project-num">PROJECT 002</div>
-        <h3 class="project-title">Lumen AI Studio</h3>
-        <p class="project-desc">A SaaS platform for training and deploying custom ML models with a no-code interface, REST API, and live inference endpoints.</p>
-        <div class="project-tech">
-          <span>Next.js</span><span>FastAPI</span><span>PyTorch</span><span>AWS</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Project 3: Scraper -->
-    <div class="project reveal">
-      <div class="project-visual">
-        <svg width="100%" height="100%" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <linearGradient id="g3a" x1="0" y1="0" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#6b8aff" stop-opacity="0.6"/>
-              <stop offset="100%" stop-color="#6b8aff" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <rect width="600" height="450" fill="#0a0a0c"/>
-          <!-- Floating cubes 3D -->
-          <g opacity="0.8" transform="translate(150, 100)">
-            <!-- Cube 1 -->
-            <polygon points="80,40 130,15 180,40 180,90 130,115 80,90" fill="none" stroke="#6b8aff" stroke-width="1"/>
-            <polygon points="80,40 130,65 130,115" fill="none" stroke="#6b8aff" stroke-width="1"/>
-            <polygon points="130,65 180,40" fill="none" stroke="#6b8aff" stroke-width="1"/>
-            <!-- Cube 2 -->
-            <polygon points="220,140 270,115 320,140 320,190 270,215 220,190" fill="none" stroke="#d4a574" stroke-width="1"/>
-            <polygon points="220,140 270,165 270,215" fill="none" stroke="#d4a574" stroke-width="1"/>
-            <polygon points="270,165 320,140" fill="none" stroke="#d4a574" stroke-width="1"/>
-            <!-- Cube 3 -->
-            <polygon points="40,200 90,175 140,200 140,250 90,275 40,250" fill="none" stroke="#6b8aff" stroke-width="1"/>
-            <polygon points="40,200 90,225 90,275" fill="none" stroke="#6b8aff" stroke-width="1"/>
-            <polygon points="90,225 140,200" fill="none" stroke="#6b8aff" stroke-width="1"/>
-          </g>
-          <circle cx="450" cy="100" r="180" fill="url(#g3a)"/>
-        </svg>
-      </div>
-      <div class="project-info">
-        <div class="project-num">PROJECT 003</div>
-        <h3 class="project-title">Harvester</h3>
-        <p class="project-desc">Large-scale Python data scraping framework with proxy rotation, anti-bot evasion, and an analytics dashboard for visualizing collected datasets.</p>
-        <div class="project-tech">
-          <span>Python</span><span>Scrapy</span><span>Playwright</span><span>PostgreSQL</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Project 4: Mobile App -->
-    <div class="project reveal">
-      <div class="project-visual">
-        <svg width="100%" height="100%" viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <linearGradient id="g4a" x1="0" y1="0" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#4ade80" stop-opacity="0.5"/>
-              <stop offset="100%" stop-color="#6b8aff" stop-opacity="0.5"/>
-            </linearGradient>
-            <radialGradient id="g4b" cx="50%" cy="50%">
-              <stop offset="0%" stop-color="#fff" stop-opacity="0.2"/>
-              <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="600" height="450" fill="#0a0a0c"/>
-          <circle cx="300" cy="225" r="280" fill="url(#g4b)"/>
-          <!-- Torus / ring -->
-          <ellipse cx="300" cy="225" rx="180" ry="50" fill="none" stroke="url(#g4a)" stroke-width="2" opacity="0.8"/>
-          <ellipse cx="300" cy="225" rx="180" ry="50" fill="none" stroke="url(#g4a)" stroke-width="1" opacity="0.5" transform="rotate(25 300 225)"/>
-          <ellipse cx="300" cy="225" rx="180" ry="50" fill="none" stroke="url(#g4a)" stroke-width="1" opacity="0.5" transform="rotate(-25 300 225)"/>
-          <ellipse cx="300" cy="225" rx="180" ry="50" fill="none" stroke="url(#g4a)" stroke-width="1" opacity="0.3" transform="rotate(55 300 225)"/>
-          <ellipse cx="300" cy="225" rx="180" ry="50" fill="none" stroke="url(#g4a)" stroke-width="1" opacity="0.3" transform="rotate(-55 300 225)"/>
-          <circle cx="300" cy="225" r="30" fill="#d4a574" opacity="0.9"/>
-          <circle cx="300" cy="225" r="50" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.4"/>
-        </svg>
-      </div>
-      <div class="project-info">
-        <div class="project-num">PROJECT 004</div>
-        <h3 class="project-title">Orbit Mobile</h3>
-        <p class="project-desc">Cross-platform iOS and Android fitness companion with offline-first sync, biometric tracking, and adaptive AI workout plans.</p>
-        <div class="project-tech">
-          <span>React Native</span><span>Swift</span><span>Kotlin</span><span>Supabase</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Project 5: AI Legal Assistant -->
+    <!-- Project 1: AI Legal Assistant -->
     <a class="project project-wide reveal" href="https://github.com/umair1611/ai-legal-assistant" target="_blank" rel="noopener">
       <div class="project-visual">
         <img src="images/ai-legal-assistant.webp" width="1600" height="1000" loading="lazy" alt="The app answering a legal question, with the sources listed under the answer"/>
       </div>
       <div class="project-info">
-        <div class="project-num">PROJECT 005</div>
+        <div class="project-num">PROJECT 001</div>
         <h3 class="project-title">AI Legal Assistant</h3>
         <p class="project-desc">A desktop app that answers legal questions and shows its sources, reviews contracts and drafts documents. The AI model runs on the project's own server, so nothing goes to an outside AI service.</p>
         <ul class="project-points">
@@ -1082,117 +978,6 @@
         <span class="project-link">See how it was built on GitHub →</span>
       </div>
     </a>
-
-  </div>
-</section>
-
-<!-- ============ SHOWREEL ============ -->
-<section id="reel">
-  <div class="section-label">03 — Showreel</div>
-  <h2 class="section-title">Motion, interaction, <em>and demos</em>.</h2>
-
-  <div class="reel-grid">
-
-    <!-- Reel 1 -->
-    <div class="reel-card reveal">
-      <div class="reel-visual">
-        <svg width="100%" height="100%" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <linearGradient id="r1" x1="0" y1="0" x2="0" y2="100%">
-              <stop offset="0%" stop-color="#d4a574" stop-opacity="0.4"/>
-              <stop offset="100%" stop-color="#0a0a0c" stop-opacity="1"/>
-            </linearGradient>
-          </defs>
-          <rect width="360" height="640" fill="#0a0a0c"/>
-          <rect width="360" height="640" fill="url(#r1)"/>
-          <!-- Animated waveform -->
-          <g stroke="#d4a574" stroke-width="1.5" fill="none" opacity="0.7">
-            <path d="M0,320 Q60,180 120,320 T240,320 T360,320"/>
-            <path d="M0,320 Q60,260 120,320 T240,320 T360,320" opacity="0.5"/>
-            <path d="M0,320 Q60,380 120,320 T240,320 T360,320" opacity="0.5"/>
-          </g>
-          <circle cx="180" cy="320" r="80" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.3"/>
-          <circle cx="180" cy="320" r="120" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.2"/>
-          <circle cx="180" cy="320" r="160" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.1"/>
-        </svg>
-      </div>
-      <div class="reel-play"></div>
-      <div class="reel-overlay">
-        <div class="reel-tag">Trading · 00:42</div>
-        <div class="reel-title">QuantPulse Live Demo</div>
-        <div class="reel-meta">MT5 backtesting walkthrough</div>
-      </div>
-    </div>
-
-    <!-- Reel 2 -->
-    <div class="reel-card reveal">
-      <div class="reel-visual">
-        <svg width="100%" height="100%" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <radialGradient id="r2" cx="50%" cy="40%">
-              <stop offset="0%" stop-color="#c45a8a" stop-opacity="0.6"/>
-              <stop offset="100%" stop-color="#0a0a0c" stop-opacity="1"/>
-            </radialGradient>
-          </defs>
-          <rect width="360" height="640" fill="url(#r2)"/>
-          <!-- Concentric squares rotated -->
-          <g transform="translate(180, 320)" opacity="0.6">
-            <rect x="-80" y="-80" width="160" height="160" fill="none" stroke="#c45a8a" stroke-width="1" transform="rotate(0)"/>
-            <rect x="-80" y="-80" width="160" height="160" fill="none" stroke="#c45a8a" stroke-width="1" transform="rotate(15)" opacity="0.7"/>
-            <rect x="-80" y="-80" width="160" height="160" fill="none" stroke="#c45a8a" stroke-width="1" transform="rotate(30)" opacity="0.5"/>
-            <rect x="-80" y="-80" width="160" height="160" fill="none" stroke="#c45a8a" stroke-width="1" transform="rotate(45)" opacity="0.3"/>
-            <rect x="-40" y="-40" width="80" height="80" fill="#c45a8a" opacity="0.2"/>
-          </g>
-        </svg>
-      </div>
-      <div class="reel-play"></div>
-      <div class="reel-overlay">
-        <div class="reel-tag">AI · 01:18</div>
-        <div class="reel-title">Lumen AI Walkthrough</div>
-        <div class="reel-meta">Custom model deployment flow</div>
-      </div>
-    </div>
-
-    <!-- Reel 3 -->
-    <div class="reel-card reveal">
-      <div class="reel-visual">
-        <svg width="100%" height="100%" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;">
-          <defs>
-            <linearGradient id="r3" x1="0" y1="0" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#6b8aff" stop-opacity="0.4"/>
-              <stop offset="100%" stop-color="#0a0a0c" stop-opacity="1"/>
-            </linearGradient>
-          </defs>
-          <rect width="360" height="640" fill="url(#r3)"/>
-          <!-- Grid mesh -->
-          <g stroke="#6b8aff" stroke-width="0.5" opacity="0.4">
-            <line x1="0" y1="280" x2="360" y2="280"/>
-            <line x1="0" y1="320" x2="360" y2="320"/>
-            <line x1="0" y1="360" x2="360" y2="360"/>
-            <line x1="60" y1="220" x2="60" y2="420"/>
-            <line x1="120" y1="220" x2="120" y2="420"/>
-            <line x1="180" y1="220" x2="180" y2="420"/>
-            <line x1="240" y1="220" x2="240" y2="420"/>
-            <line x1="300" y1="220" x2="300" y2="420"/>
-          </g>
-          <g opacity="0.9">
-            <circle cx="120" cy="280" r="5" fill="#6b8aff"/>
-            <circle cx="180" cy="320" r="6" fill="#d4a574"/>
-            <circle cx="240" cy="360" r="5" fill="#6b8aff"/>
-            <circle cx="180" cy="360" r="4" fill="#fff"/>
-            <line x1="120" y1="280" x2="180" y2="320" stroke="#fff" stroke-width="0.5"/>
-            <line x1="180" y1="320" x2="240" y2="360" stroke="#fff" stroke-width="0.5"/>
-            <line x1="180" y1="320" x2="180" y2="360" stroke="#fff" stroke-width="0.5"/>
-          </g>
-        </svg>
-      </div>
-      <div class="reel-play"></div>
-      <div class="reel-overlay">
-        <div class="reel-tag">Data · 00:54</div>
-        <div class="reel-title">Harvester Pipeline</div>
-        <div class="reel-meta">Real-time scrape & visualization</div>
-      </div>
-    </div>
 
   </div>
 </section>
@@ -1251,68 +1036,26 @@
   </div>
 </section>
 
-<!-- ============ TESTIMONIALS ============ -->
-<section id="testimonials">
-  <div class="section-label">05 — Testimonials</div>
-  <h2 class="section-title">Words from <em>past collaborators</em>.</h2>
+<!-- ============ REVIEWS ============ -->
+<section id="reviews">
+  <div class="section-label">05 — Reviews</div>
+  <h2 class="section-title">Rated 5.0 by <em>clients on Fiverr</em>.</h2>
 
   <div class="testimonials">
 
-    <div class="testimonial reveal">
-      <p class="testimonial-quote">Umair delivered a complex MT5 Expert Advisor on time and well beyond what we asked for. The risk module alone has saved us countless hedge errors. Genuinely one of the sharpest engineers we've hired on Upwork.</p>
-      <div class="testimonial-author">
-        <svg class="author-avatar" viewBox="0 0 44 44">
-          <defs><linearGradient id="a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d4a574"/><stop offset="100%" stop-color="#c45a8a"/></linearGradient></defs>
-          <circle cx="22" cy="22" r="22" fill="url(#a1)"/>
-        </svg>
-        <div class="author-info">
-          <div class="author-name">Marcus Voigt</div>
-          <div class="author-role">Founder · Northwind Capital</div>
-        </div>
-        <div class="rating">★★★★★</div>
-      </div>
+    <div class="review-score reveal">
+      <div class="rating">★★★★★</div>
+      <div class="review-count">792 reviews</div>
+      <p>781 with five stars and 11 with four, as of December 2026.</p>
+      <a class="project-link" href="https://www.fiverr.com/umair1611" target="_blank" rel="noopener">Read them on Fiverr →</a>
     </div>
 
     <div class="testimonial reveal">
-      <p class="testimonial-quote">We came to Umair with a vague AI idea and a tight budget. He scoped it, shipped a working prototype in three weeks, and held our hand through deployment. Calm, communicative, and unbelievably thorough.</p>
+      <p class="testimonial-quote">… he may be the best EA coder I have ever come across.</p>
       <div class="testimonial-author">
-        <svg class="author-avatar" viewBox="0 0 44 44">
-          <defs><linearGradient id="a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b8aff"/><stop offset="100%" stop-color="#d4a574"/></linearGradient></defs>
-          <circle cx="22" cy="22" r="22" fill="url(#a2)"/>
-        </svg>
         <div class="author-info">
-          <div class="author-name">Aisha Rahman</div>
-          <div class="author-role">CTO · Loomly Labs</div>
-        </div>
-        <div class="rating">★★★★★</div>
-      </div>
-    </div>
-
-    <div class="testimonial reveal">
-      <p class="testimonial-quote">Hired Umair for a Python scraping job that grew into a full analytics dashboard. He kept scope honest, flagged issues early, and the final delivery felt like agency-grade work at a freelance price.</p>
-      <div class="testimonial-author">
-        <svg class="author-avatar" viewBox="0 0 44 44">
-          <defs><linearGradient id="a3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c45a8a"/><stop offset="100%" stop-color="#6b8aff"/></linearGradient></defs>
-          <circle cx="22" cy="22" r="22" fill="url(#a3)"/>
-        </svg>
-        <div class="author-info">
-          <div class="author-name">Daniel Okafor</div>
-          <div class="author-role">Lead Engineer · Pellet & Co.</div>
-        </div>
-        <div class="rating">★★★★★</div>
-      </div>
-    </div>
-
-    <div class="testimonial reveal">
-      <p class="testimonial-quote">Working with Umair for over two years now across three different mobile apps. Reliable, careful with details, and treats every project like it's his own. Hard to find that combination at this level.</p>
-      <div class="testimonial-author">
-        <svg class="author-avatar" viewBox="0 0 44 44">
-          <defs><linearGradient id="a4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#6b8aff"/></linearGradient></defs>
-          <circle cx="22" cy="22" r="22" fill="url(#a4)"/>
-        </svg>
-        <div class="author-info">
-          <div class="author-name">Sofía Mendes</div>
-          <div class="author-role">Product Lead · Kestrel Health</div>
+          <div class="author-name">ajpok12</div>
+          <div class="author-role">Fiverr review · Nepal</div>
         </div>
         <div class="rating">★★★★★</div>
       </div>
@@ -1332,48 +1075,53 @@
         <p class="contact-text">Whether you need a trading algorithm built, a SaaS platform shipped, or an AI model deployed — I'd love to hear about what you're working on. Most projects start with a short call.</p>
 
         <div class="contact-links">
-          <a class="contact-link" href="mailto:hello@umair.dev">
-            <span>Email</span><span>hello@umair.dev →</span>
+          <a class="contact-link" href="mailto:umair161197@yahoo.com">
+            <span>Email</span><span>umair161197@yahoo.com →</span>
           </a>
-          <a class="contact-link" href="#">
-            <span>Upwork</span><span>upwork.com/freelancers/umair →</span>
+          <a class="contact-link" href="https://wa.me/923170840447" target="_blank" rel="noopener">
+            <span>WhatsApp</span><span>+92 317 0840447 →</span>
           </a>
-          <a class="contact-link" href="#">
-            <span>Fiverr</span><span>fiverr.com/umair_ahmed →</span>
+          <a class="contact-link" href="https://t.me/umair1611" target="_blank" rel="noopener">
+            <span>Telegram</span><span>@umair1611 →</span>
           </a>
-          <a class="contact-link" href="#">
-            <span>GitHub</span><span>github.com/umair-ahmed →</span>
+          <a class="contact-link" href="https://www.fiverr.com/umair1611" target="_blank" rel="noopener">
+            <span>Fiverr</span><span>fiverr.com/umair1611 →</span>
           </a>
-          <a class="contact-link" href="#">
-            <span>LinkedIn</span><span>linkedin.com/in/umair-ahmed →</span>
+          <a class="contact-link" href="https://github.com/umair1611" target="_blank" rel="noopener">
+            <span>GitHub</span><span>github.com/umair1611 →</span>
           </a>
         </div>
       </div>
 
-      <form class="contact-form reveal" onsubmit="event.preventDefault(); alert('Message sent — I\'ll be in touch soon.');">
+      <!-- FormSubmit emails each message to the address in "action" -->
+      <form class="contact-form reveal" id="contact-form" action="https://formsubmit.co/fa21-rcs-029@isbstudent.comsats.edu.pk" method="POST">
+        <input type="hidden" name="_subject" value="New message from your portfolio"/>
+        <input type="hidden" name="_template" value="table"/>
+        <input class="form-trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true"/>
         <div class="form-row">
           <div class="form-field">
-            <label>Name</label>
-            <input type="text" placeholder="Your name" required/>
+            <label for="cf-name">Name</label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" placeholder="Your name" required/>
           </div>
           <div class="form-field">
-            <label>Email</label>
-            <input type="email" placeholder="you@company.com" required/>
+            <label for="cf-email">Email</label>
+            <input id="cf-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required/>
           </div>
         </div>
         <div class="form-field">
-          <label>Project Type</label>
-          <input type="text" placeholder="e.g. MT5 EA, web app, AI model..."/>
+          <label for="cf-type">Project Type</label>
+          <input id="cf-type" name="project_type" type="text" placeholder="e.g. MT5 EA, web app, AI model..."/>
         </div>
         <div class="form-field">
-          <label>Budget Range</label>
-          <input type="text" placeholder="$2k – $10k"/>
+          <label for="cf-budget">Budget Range</label>
+          <input id="cf-budget" name="budget" type="text" placeholder="$2k – $10k"/>
         </div>
         <div class="form-field">
-          <label>Tell me about it</label>
-          <textarea placeholder="What are you building? What's the timeline?"></textarea>
+          <label for="cf-message">Tell me about it</label>
+          <textarea id="cf-message" name="message" placeholder="What are you building? What's the timeline?" required></textarea>
         </div>
         <button type="submit" class="submit-btn">Send Message →</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
       </form>
 
     </div>
@@ -1383,7 +1131,7 @@
 <footer>
   <div>© 2026 Umair Ahmed</div>
   <div>Crafted with intention · Remote — Worldwide</div>
-  <div>Back to top ↑</div>
+  <div><a href="#top">Back to top ↑</a></div>
 </footer>
 
 <script>
@@ -1407,10 +1155,35 @@
     });
   });
 
-  // Back to top
-  document.querySelector('footer div:last-child').style.cursor = 'pointer';
-  document.querySelector('footer div:last-child').addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Contact form: send without leaving the page
+  const form = document.getElementById('contact-form');
+  const formStatus = form.querySelector('.form-status');
+  const sendButton = form.querySelector('.submit-btn');
+  const showStatus = (kind, html) => {
+    formStatus.className = 'form-status ' + kind;
+    formStatus.innerHTML = html;
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    sendButton.disabled = true;
+    showStatus('', 'Sending…');
+    try {
+      const response = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
+      if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || response.status);
+      form.reset();
+      showStatus('sent', 'Thank you, your message was sent. I will reply by email.');
+    } catch (error) {
+      console.warn('Contact form:', error.message);
+      showStatus('failed', 'Your message could not be sent. Please write to me on <a href="https://wa.me/923170840447" target="_blank" rel="noopener">WhatsApp</a> or by <a href="mailto:umair161197@yahoo.com">email</a>.');
+    } finally {
+      sendButton.disabled = false;
+    }
   });
 </script>
 
