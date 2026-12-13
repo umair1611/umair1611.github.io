@@ -1171,7 +1171,7 @@
       'Project type: ' + (data.project_type || '-'),
       'Budget: ' + (data.budget || '-'),
       '',
-      data.message,
+      data.message.replace(/\r\n/g, '\n'),
     ].join('\n'));
     return {
       mail: form.action + '?subject=' + encodeURIComponent(SUBJECT) + '&body=' + text.replaceAll('%0A', '%0D%0A'),
