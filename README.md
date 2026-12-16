@@ -30,6 +30,12 @@ An Expert Advisor that trades gold (XAUUSD) on the 1-minute chart. It has its ow
 
 Interested in an EA like this? Contact me for a demo version, for example through the [contact form](https://umair1611.github.io/#contact) or on Telegram @umair1611.
 
+## Recent project: Swap Trading Platform with MT5 Bridge
+
+A web platform and MetaTrader 5 EA that run a hedged forex swap service end to end: dashboards for the admin, introducing brokers and clients, 10-day trading cycles, profit sharing across a multi-level IB network, USDT settlement, Telegram and e-mail alerts, and live monitoring of every trading terminal. In production, more than 60 MT5 terminals reported to it as often as every second. Built with PHP, MariaDB, JavaScript and MQL5 on nginx.
+
+Screens, architecture and the full stack: [umair1611.github.io/swap-trading-platform.html](https://umair1611.github.io/swap-trading-platform.html)
+
 ## Contact
 
 Feel free to contact me for any fruitful conversation.

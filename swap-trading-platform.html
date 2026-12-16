@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swap Trading Platform — Umair Ahmed</title>
+<meta name="description" content="Case study: a web platform and MetaTrader 5 bridge EA that run a hedged forex swap service end to end. Built by Umair Ahmed with PHP, MariaDB, JavaScript, MQL5 and nginx." />
+<link rel="canonical" href="https://umair1611.github.io/swap-trading-platform.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://umair1611.github.io/swap-trading-platform.html" />
+<meta property="og:title" content="Swap Trading Platform — case study by Umair Ahmed" />
+<meta property="og:description" content="Dashboards for admin, introducing brokers and clients, a MetaTrader 5 bridge EA, automated trading cycles, profit sharing and live terminal monitoring." />
+<meta property="og:image" content="https://umair1611.github.io/images/swap-trading-platform/social.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23d4a574' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --bg-card: #131318;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #ededf0;
+    --text-dim: #8a8a95;
+    --text-mute: #5a5a64;
+    --accent: #d4a574;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(212,165,116,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,12,0.6);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 500; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 13px; font-family: var(--mono); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---------- LAYOUT ---------- */
+  section { padding: 96px 48px; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+    margin-bottom: 40px; max-width: 900px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text-dim); max-width: 860px; }
+  .lead strong { color: var(--text); font-weight: 400; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 150px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(44px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.04em;
+    margin: 28px 0 28px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 48px 0 56px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .meta dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px; }
+  .meta dd { font-size: 15px; color: var(--text); }
+  .screen {
+    border: 1px solid var(--line-strong); background: var(--bg-card);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .screen video, .screen img { display: block; width: 100%; height: auto; }
+  .caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+  /* ---------- CARDS ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .card { background: var(--bg); padding: 32px 28px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .card ul { list-style: none; color: var(--text-dim); font-size: 15px; }
+  .card li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+
+  /* ---------- GALLERY ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .gallery figure { margin: 0; }
+  .gallery .tall { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; align-items: center; grid-column: 1 / -1; }
+  .gallery .tall .screen { max-width: 360px; justify-self: center; }
+  .gallery figcaption { margin-top: 12px; font-size: 14px; color: var(--text-dim); }
+  .note { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+
+  /* ---------- ARCHITECTURE ---------- */
+  .diagram { border: 1px solid var(--line); background: var(--bg-soft); padding: 24px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin-top: 40px; }
+  .flows h3 { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+  .flows p { color: var(--text-dim); font-size: 15px; }
+
+  /* ---------- PATTERNS ---------- */
+  .patterns { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; counter-reset: p; }
+  .patterns li { padding: 18px 0; border-top: 1px solid var(--line); counter-increment: p; }
+  .patterns b { display: block; font-weight: 400; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+  .patterns b::before { content: counter(p, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .patterns span { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- TECH ---------- */
+  .tech { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .tech dt, .tech dd { padding: 18px 0; border-top: 1px solid var(--line); }
+  .tech dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span {
+    font-family: var(--mono); font-size: 11px; padding: 5px 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .highlights { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .highlights li { background: var(--bg); padding: 28px; color: var(--text-dim); font-size: 15px; }
+  .highlights b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+
+  /* ---------- CTA ---------- */
+  .cta { border: 1px solid var(--line-strong); background: var(--bg-card); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; line-height: 1.15; max-width: 720px; }
+  .cta p { color: var(--text-dim); margin-top: 12px; max-width: 720px; }
+  .button {
+    flex-shrink: 0; display: inline-block; padding: 16px 28px; background: var(--accent); color: #111;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-decoration: none; font-weight: 500;
+  }
+  .button:hover { background: #e2b98c; }
+
+  footer {
+    padding: 32px 48px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    .hero { padding-top: 120px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .grid-3, .gallery, .flows, .patterns, .highlights { grid-template-columns: 1fr; }
+    .gallery .tall { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+    .tech dt { border-top: 1px solid var(--line); padding-bottom: 0; }
+    .tech dd { border-top: 0; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">Umair <span>Ahmed.</span></a>
+  <div class="nav-links">
+    <a href="index.html#work">All work</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <a class="back" href="index.html#work">← Selected work</a>
+  <h1>Swap Trading <em>Platform</em></h1>
+  <p class="lead">A trading business earns the overnight <strong>swap</strong> by holding the same currency
+  pair in opposite directions at two brokers: one account collects the swap, the other is swap-free, so
+  price moves cancel out. Starting from a static HTML mock-up, I built the platform that runs this
+  service end to end: dashboards for the admin, the introducing brokers and the clients, the
+  MetaTrader&nbsp;5 EA on every client's VPS, the cycle and settlement engine, and the server it all runs on.</p>
+
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Sole developer — backend, frontend, MT5 EA, server</dd></div>
+    <div><dt>Client</dt><dd>A forex swap-trading business</dd></div>
+    <div><dt>Year</dt><dd>2026 · live in production</dd></div>
+    <div><dt>Stack</dt><dd>PHP · MariaDB · JavaScript · MQL5 · nginx</dd></div>
+  </dl>
+
+  <div class="screen reveal">
+    <video autoplay muted loop playsinline preload="metadata" width="1280" height="800"
+           poster="images/swap-trading-platform/walkthrough-poster.webp"
+           aria-label="Walkthrough: admin overview, EA status, IB structure, positions, IB network, client dashboard in English and Italian, client wallet">
+      <source src="images/swap-trading-platform/walkthrough.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="caption">20-second walkthrough: admin → IB → client. Demo network with sample data.</p>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section>
+  <div class="section-label">01 — The challenge</div>
+  <h2 class="section-title reveal">Dozens of trading terminals, <em>one source of truth</em>.</h2>
+  <p class="lead reveal">Every client runs two broker accounts on a Windows VPS. Profit has to be measured per
+  10-working-day cycle, shared between the client, the introducing broker who brought them, the brokers
+  above that one and the business, and settled in USDT — while dozens of MetaTrader terminals trade around
+  the clock, and any one of them can lose its connection, its broker or its margin.</p>
+</section>
+
+<!-- ============ WHAT I BUILT ============ -->
+<section>
+  <div class="section-label">02 — What I built</div>
+  <h2 class="section-title reveal">Three dashboards, <em>one trading bridge</em>.</h2>
+  <div class="grid-3 reveal">
+    <div class="card">
+      <h3>Admin</h3>
+      <ul>
+        <li>Earnings today, this week, this month and in total</li>
+        <li>IB tree with Sub IBs and the profit split of every client</li>
+        <li>Client onboarding, MT5 account setup, activation</li>
+        <li>Settlements: rebalance → USDT payment → commission payouts</li>
+        <li>Every open position and every terminal's status</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Introducing broker</h3>
+      <ul>
+        <li>The network as a tree, with Sub IBs and their clients</li>
+        <li>Earnings over 7 / 30 / 90 days, compared with the period before</li>
+        <li>Daily earnings calendar and chart</li>
+        <li>Clients' positions, payout wallet and history</li>
+        <li>Referral link that signs clients up under them</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Client</h3>
+      <ul>
+        <li>Equity, net profit and cycle profit after spread</li>
+        <li>Cycle progress and a calendar of the swap earned each day</li>
+        <li>Profit-share payment with a transaction ID or screenshot</li>
+        <li>Support tickets and notifications</li>
+        <li>English and Italian, light and dark theme, works on the phone</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>MetaTrader 5 bridge EA</h3>
+      <ul>
+        <li>Runs twice per client: master side and slave side</li>
+        <li>Mirrors every trade to the second broker as the opposite position</li>
+        <li>Reports both sides every few seconds over HTTPS</li>
+        <li>Opens and closes each cycle on the dashboard's schedule</li>
+        <li>Holds its positions safely through disconnects and restarts</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Automation</h3>
+      <ul>
+        <li>Minute scheduler: cycle closes, reminders before a cycle ends, terminal watchdog</li>
+        <li>Profit split across multi-level IBs with a high-water mark</li>
+        <li>Alerts for drawdown, unexpected closes and offline terminals</li>
+        <li>Telegram bot and e-mail, chosen per user and per alert</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Server</h3>
+      <ul>
+        <li>Ubuntu VPS with nginx, PHP-FPM and MariaDB over HTTPS</li>
+        <li>Moved from shared hosting to its own server</li>
+        <li>Isolated from another site on the same machine</li>
+        <li>Nightly backups, log rotation, key-only SSH, firewall</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENS ============ -->
+<section>
+  <div class="section-label">03 — Screens</div>
+  <h2 class="section-title reveal">The platform <em>at work</em>.</h2>
+  <div class="gallery">
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/admin-home.webp" width="1280" height="800" loading="lazy" alt="Admin dashboard with earnings, capital, live client profit and pending payouts"></div>
+      <figcaption>Admin overview — earnings by period, capital under management, live profit, pending payouts.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/admin-ea-status.webp" width="1280" height="800" loading="lazy" alt="EA status table listing every MT5 terminal as online or offline with last report, balance and EA version"></div>
+      <figcaption>Every terminal at a glance — online or offline, last report, balance, and an out-of-date EA flagged in red.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/admin-ib-structure.webp" width="1280" height="800" loading="lazy" alt="IB structure with each client's profit split between client, partner, master IB and admin"></div>
+      <figcaption>The IB structure and how each client's profit is split.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/admin-positions.webp" width="1280" height="800" loading="lazy" alt="Open positions of both sides per client with balance and equity"></div>
+      <figcaption>Open positions on both sides of every client, with balance and equity.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/ib-network.webp" width="1280" height="800" loading="lazy" alt="IB network tree with an earnings summary for a selectable period"></div>
+      <figcaption>An IB's network, with earnings over a chosen period against the period before.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/admin-home-chart.webp" width="1280" height="800" loading="lazy" alt="Earnings chart and daily earnings calendar"></div>
+      <figcaption>Earnings curve and the daily calendar behind it.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/client-home.webp" width="1280" height="800" loading="lazy" alt="Client dashboard with equity, net profit, cycle profit and cycle progress"></div>
+      <figcaption>The client's view — equity, net profit and this cycle's profit, cycle progress.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/swap-trading-platform/admin-wallet.webp" width="1280" height="800" loading="lazy" alt="Admin wallet with USDT profit-share payments and transaction IDs"></div>
+      <figcaption>Settlement in USDT, every payment with its transaction ID.</figcaption>
+    </figure>
+    <figure class="tall reveal">
+      <div class="screen"><img src="images/swap-trading-platform/mobile-client-home.webp" width="420" height="808" loading="lazy" alt="Client dashboard on a phone"></div>
+      <figcaption>Every screen also works on the phone — clients check their cycle on the go, IBs follow their network and the admin confirms payments from anywhere.</figcaption>
+    </figure>
+  </div>
+  <p class="note">All screens show a demo network with sample data; no client data is shown.</p>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section>
+  <div class="section-label">04 — Architecture</div>
+  <h2 class="section-title reveal">How the pieces <em>talk to each other</em>.</h2>
+  <div class="diagram reveal">
+    <svg viewBox="0 0 1000 430" role="img" aria-label="Architecture: two MT5 terminals on the client VPS exchange positions through shared files and push JSON over HTTPS to nginx, PHP-FPM and MariaDB on the dashboard server; a minute scheduler runs on the server; browsers, Telegram and e-mail connect to the server.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d4a574"/></marker>
+      </defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#8a8a95">
+        <!-- client VPS -->
+        <rect x="20" y="30" width="290" height="370" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="36" y="56" fill="#d4a574" letter-spacing="1.5">CLIENT VPS · WINDOWS</text>
+        <rect x="50" y="80" width="230" height="84" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="66" y="112" fill="#ededf0" font-size="14">MT5 · master side</text>
+        <text x="66" y="136">bridge EA · role Master</text>
+        <rect x="50" y="270" width="230" height="84" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="66" y="302" fill="#ededf0" font-size="14">MT5 · slave side</text>
+        <text x="66" y="326">bridge EA · role Slave</text>
+        <line x1="165" y1="168" x2="165" y2="266" stroke="#d4a574" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text x="176" y="208">shared files</text>
+        <text x="176" y="226">end marker</text>
+        <text x="176" y="244">+ heartbeat</text>
+
+        <!-- server -->
+        <rect x="390" y="30" width="300" height="370" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="406" y="56" fill="#d4a574" letter-spacing="1.5">DASHBOARD SERVER · UBUNTU</text>
+        <rect x="420" y="80" width="240" height="54" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="436" y="112" fill="#ededf0" font-size="14">nginx · HTTPS</text>
+        <rect x="420" y="170" width="240" height="54" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="436" y="202" fill="#ededf0" font-size="14">PHP 8.3-FPM · own pool</text>
+        <rect x="420" y="260" width="240" height="54" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="436" y="292" fill="#ededf0" font-size="14">MariaDB · 20 tables</text>
+        <rect x="420" y="338" width="240" height="44" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="436" y="365" fill="#ededf0" font-size="13">cron · every minute</text>
+        <line x1="540" y1="134" x2="540" y2="166" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <line x1="540" y1="224" x2="540" y2="256" stroke="#d4a574" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <line x1="640" y1="338" x2="640" y2="318" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+
+        <!-- EA traffic -->
+        <path d="M280 110 C 340 110, 350 107, 416 107" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M280 300 C 360 300, 360 120, 416 118" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="300" y="96">JSON push</text>
+        <text x="300" y="80" fill="#5a5a64">every ~3 s</text>
+
+        <!-- outside world -->
+        <rect x="770" y="80" width="210" height="54" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="786" y="104" fill="#ededf0" font-size="14">Browsers</text>
+        <text x="786" y="124">admin · IB · client</text>
+        <rect x="770" y="190" width="210" height="44" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="786" y="217" fill="#ededf0" font-size="14">Telegram bot</text>
+        <rect x="770" y="270" width="210" height="44" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="786" y="297" fill="#ededf0" font-size="14">E-mail · SMTP</text>
+        <line x1="766" y1="107" x2="664" y2="107" stroke="#d4a574" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text x="672" y="96" font-size="11">pages, live JSON</text>
+        <path d="M660 197 C 720 197, 720 212, 766 212" fill="none" stroke="#d4a574" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <path d="M660 210 C 720 210, 720 292, 766 292" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+      </g>
+    </svg>
+  </div>
+  <div class="flows">
+    <div class="reveal">
+      <h3>Terminal → server</h3>
+      <p>Each terminal pushes balance, equity, margin, swap and its open positions as JSON every few seconds.
+      The server upserts the positions, closes the ones that disappeared after confirming they are really
+      gone, books the day's swap and checks the alert rules.</p>
+    </div>
+    <div class="reveal">
+      <h3>Server → terminal</h3>
+      <p>Each terminal also asks whether its account may trade, when the cycle ends and which lots to open.
+      The EA closes only on a clear "inactive" seen twice; any doubt makes it hold its positions.</p>
+    </div>
+    <div class="reveal">
+      <h3>Browser</h3>
+      <p>The server builds one data payload per role; the page renders every tile, chart and calendar from
+      it and refreshes it every five seconds without reloading. Actions go to JSON endpoints with CSRF protection.</p>
+    </div>
+    <div class="reveal">
+      <h3>Scheduler</h3>
+      <p>A minute job closes cycles that are due, sends the reminder two working days before a cycle ends and runs the watchdog that notices
+      terminals going quiet — and reports an outage hitting many accounts as one incident, not dozens of alerts.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+<section>
+  <div class="section-label">05 — Design</div>
+  <h2 class="section-title reveal">Patterns and techniques <em>behind it</em>.</h2>
+  <ol class="patterns reveal">
+    <li><b>Role-based access control</b><span>Three roles; every action is checked on the server, and self-service actions take the user from the session, never from a parameter.</span></li>
+    <li><b>Server-built view models</b><span>One data payload per role feeds every tile, chart and calendar, refreshed live every five seconds.</span></li>
+    <li><b>Command-style JSON endpoints</b><span>Each area exposes its actions behind one front controller, protected by CSRF tokens.</span></li>
+    <li><b>Push telemetry with idempotent upserts</b><span>Terminals push snapshots; positions are upserted on a natural key, so a repeated push never duplicates a trade.</span></li>
+    <li><b>Snapshot reconciliation with confirmation</b><span>A position counts as closed only after it has been missing several times in a row.</span></li>
+    <li><b>State machine</b><span>Each account moves through active → awaiting rebalance → awaiting payment → settled, and only along those steps.</span></li>
+    <li><b>Scheduler and heartbeat watchdog</b><span>A minute job for time-based steps; heartbeats per terminal, with outages hitting many accounts grouped into one incident.</span></li>
+    <li><b>Publish / subscribe notifications</b><span>Events fan out to in-app, Telegram and e-mail according to each user's preferences; mandatory events always arrive.</span></li>
+    <li><b>Signal conditioning for alerts</b><span>Confirmation windows, hysteresis and cooldowns, so an account hovering at a threshold does not alert again and again.</span></li>
+    <li><b>High-water-mark accounting</b><span>Profit share is paid on new profit only; a loss is carried forward and earned back first.</span></li>
+    <li><b>Master/slave replication over files</b><span>The two terminals exchange positions through files with completion markers and heartbeats; a persistent ticket map survives restarts.</span></li>
+    <li><b>Fail-safe defaults and defence in depth</b><span>On any doubt the EA holds instead of closing. Broker credentials are encrypted with AES-256-GCM, and the app runs isolated behind deny rules.</span></li>
+  </ol>
+</section>
+
+<!-- ============ TECHNOLOGY ============ -->
+<section>
+  <div class="section-label">06 — Technology</div>
+  <h2 class="section-title reveal">The <em>stack</em>.</h2>
+  <dl class="tech reveal">
+    <dt>Backend</dt><dd class="tags"><span>PHP 8.3</span><span>PDO</span><span>MariaDB / MySQL</span><span>InnoDB</span><span>JSON APIs</span><span>AES-256-GCM</span></dd>
+    <dt>Frontend</dt><dd class="tags"><span>JavaScript (no framework)</span><span>HTML5</span><span>CSS3</span><span>SVG charts</span><span>Responsive</span><span>Light / dark theme</span><span>English / Italian</span></dd>
+    <dt>Trading</dt><dd class="tags"><span>MQL5</span><span>MetaTrader 5</span><span>WebRequest</span><span>File-based IPC</span><span>Global variables</span><span>Hedge copier</span></dd>
+    <dt>Infrastructure</dt><dd class="tags"><span>Ubuntu Linux</span><span>nginx</span><span>PHP-FPM</span><span>Let's Encrypt</span><span>cron</span><span>logrotate</span><span>fail2ban</span><span>ufw</span></dd>
+    <dt>Integrations</dt><dd class="tags"><span>Telegram Bot API</span><span>Webhooks</span><span>SMTP</span><span>USDT settlement (TRC20 / ERC20 / BEP20)</span></dd>
+    <dt>Quality</dt><dd class="tags"><span>41 automated money-flow checks</span><span>Command-line diagnostics</span><span>Troubleshooting from live logs</span></dd>
+  </dl>
+</section>
+
+<!-- ============ HIGHLIGHTS ============ -->
+<section>
+  <div class="section-label">07 — Results</div>
+  <h2 class="section-title reveal">Built for <em>real traffic</em>.</h2>
+  <ul class="highlights reveal">
+    <li><b>60+ terminals, one VPS</b>In production, more than 60 MetaTrader terminals reported to it as often as every second — over five million requests a day, served from a single VPS.</li>
+    <li><b>Live migration</b>Moved the live platform from shared hosting to a dedicated VPS, isolated from another website that shares the machine.</li>
+    <li><b>Hardened from live logs</b>Found and fixed what only production shows: a database deadlock between concurrent terminals, behaviour during broker disconnects, and alert floods.</li>
+    <li><b>Money you can trust</b>The cycle, settlement and multi-level profit-split rules are covered by 41 automated checks that run safely against the live database.</li>
+  </ul>
+</section>
+
+<!-- ============ CTA ============ -->
+<section>
+  <div class="cta reveal">
+    <div>
+      <h2>Need something like this?</h2>
+      <p>A client portal with an IB or affiliate structure, a trade copier between MetaTrader accounts, or a
+      dashboard fed by your own EAs — I can walk you through this platform with sample data and tell you
+      how I would build yours.</p>
+    </div>
+    <a class="button" href="index.html#contact">Contact me →</a>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Umair Ahmed</div>
+  <div><a href="index.html">umair1611.github.io</a></div>
+  <div><a href="index.html#work">Back to all work ↑</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // People who ask for less motion get the video paused with its controls shown.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+</script>
+</body>
+</html>
