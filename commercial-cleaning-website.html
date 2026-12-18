@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Commercial Cleaning Website in WordPress — Umair Ahmed</title>
+<meta name="description" content="Case study: a five-page WordPress site for a commercial cleaning and facilities services company, built so the client can edit every word from the dashboard, with enquiry handling that stores each lead before emailing it. Developed by Umair Ahmed." />
+<link rel="canonical" href="https://umair1611.github.io/commercial-cleaning-website.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://umair1611.github.io/commercial-cleaning-website.html" />
+<meta property="og:title" content="Commercial cleaning website in WordPress — case study by Umair Ahmed" />
+<meta property="og:description" content="A WordPress build that matches its approved layout to 0.01% of pixels and still lets the client edit every heading, paragraph and list from the dashboard." />
+<meta property="og:image" content="https://umair1611.github.io/images/commercial-cleaning-website/social.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23d4a574' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --bg-card: #131318;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #ededf0;
+    --text-dim: #8a8a95;
+    --text-mute: #5a5a64;
+    --accent: #d4a574;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(212,165,116,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,12,0.6);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 500; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 13px; font-family: var(--mono); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---------- LAYOUT ---------- */
+  section { padding: 96px 48px; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+    margin-bottom: 40px; max-width: 900px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text-dim); max-width: 860px; }
+  .lead strong { color: var(--text); font-weight: 400; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 150px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(44px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.04em;
+    margin: 28px 0 28px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 48px 0 56px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .meta dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px; }
+  .meta dd { font-size: 15px; color: var(--text); }
+  .screen {
+    border: 1px solid var(--line-strong); background: var(--bg-card);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .screen video, .screen img { display: block; width: 100%; height: auto; }
+  .caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+  /* ---------- CARDS ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .card { background: var(--bg); padding: 32px 28px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .card ul { list-style: none; color: var(--text-dim); font-size: 15px; }
+  .card li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+
+  /* ---------- GALLERY ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+  .gallery figure { margin: 0; }
+  .gallery .tall { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; align-items: center; grid-column: 1 / -1; }
+  .gallery .tall .screen { max-width: 360px; justify-self: center; }
+  .gallery figcaption { margin-top: 12px; font-size: 14px; color: var(--text-dim); }
+  .note { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+
+  /* ---------- ARCHITECTURE ---------- */
+  .diagram { border: 1px solid var(--line); background: var(--bg-soft); padding: 24px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin-top: 40px; }
+  .flows h3 { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+  .flows p { color: var(--text-dim); font-size: 15px; }
+
+  /* ---------- PATTERNS ---------- */
+  .patterns { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; counter-reset: p; }
+  .patterns li { padding: 18px 0; border-top: 1px solid var(--line); counter-increment: p; }
+  .patterns b { display: block; font-weight: 400; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+  .patterns b::before { content: counter(p, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .patterns span { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- TECH ---------- */
+  .tech { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .tech dt, .tech dd { padding: 18px 0; border-top: 1px solid var(--line); }
+  .tech dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span {
+    font-family: var(--mono); font-size: 11px; padding: 5px 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .highlights { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .highlights li { background: var(--bg); padding: 28px; color: var(--text-dim); font-size: 15px; }
+  .highlights b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+
+  /* ---------- CTA ---------- */
+  .cta { border: 1px solid var(--line-strong); background: var(--bg-card); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; line-height: 1.15; max-width: 720px; }
+  .cta p { color: var(--text-dim); margin-top: 12px; max-width: 720px; }
+  .button {
+    flex-shrink: 0; display: inline-block; padding: 16px 28px; background: var(--accent); color: #111;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-decoration: none; font-weight: 500;
+  }
+  .button:hover { background: #e2b98c; }
+
+  footer {
+    padding: 32px 48px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    .hero { padding-top: 120px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .grid-3, .gallery, .flows, .patterns, .highlights { grid-template-columns: 1fr; }
+    .gallery .tall { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+    .tech dt { border-top: 1px solid var(--line); padding-bottom: 0; }
+    .tech dd { border-top: 0; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">Umair <span>Ahmed.</span></a>
+  <div class="nav-links">
+    <a href="index.html#work">All work</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <a class="back" href="index.html#work">&larr; Selected work</a>
+  <h1>A cleaning company site <em>its own team can edit</em></h1>
+  <p class="lead">A commercial cleaning and facilities services company needed a five-page marketing website that
+  their own staff could keep up to date, without calling a developer for every word. <strong>I developed the whole
+  system</strong>: the WordPress theme, a block-based content structure that makes every heading, paragraph and
+  list editable from the dashboard, enquiry handling that saves each lead before it sends any email, the SEO
+  markup, and the move from local development onto live hosting.</p>
+
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Developer &mdash; WordPress theme, content architecture, enquiry handling, SEO and deployment</dd></div>
+    <div><dt>Client</dt><dd>A commercial cleaning and facilities services company</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Stack</dt><dd>WordPress &middot; PHP &middot; Gutenberg blocks &middot; CSS &middot; JavaScript</dd></div>
+  </dl>
+
+  <div class="screen reveal">
+    <video autoplay muted loop playsinline preload="metadata" width="1280" height="800"
+           poster="images/commercial-cleaning-website/walkthrough-poster.webp"
+           aria-label="Walkthrough of the five pages: home, services, sectors, about and contact">
+      <source src="images/commercial-cleaning-website/walkthrough.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="caption">21-second walkthrough of all five pages. The brand name and logo are replaced with a
+  placeholder throughout, and no client details are shown.</p>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section>
+  <div class="section-label">01 &mdash; The challenge</div>
+  <h2 class="section-title reveal">A site the client can <em>actually change</em>.</h2>
+  <p class="lead reveal">Marketing sites are usually handed over looking right and then quietly go stale, because
+  editing them means editing code. The brief here was the opposite: a five-page site that matches an approved
+  layout exactly, and where somebody with no technical background can open a page, click on a sentence and
+  rewrite it. On top of that, enquiries had to reach the owner's inbox reliably, the links from the previous
+  version of the site had to keep working, and the finished build had to import onto the client's hosting in
+  one step.</p>
+</section>
+
+<!-- ============ WHAT I BUILT ============ -->
+<section>
+  <div class="section-label">02 &mdash; What I built</div>
+  <h2 class="section-title reveal">Five pages, <em>one editable system</em>.</h2>
+  <div class="grid-3 reveal">
+    <div class="card">
+      <h3>WordPress theme</h3>
+      <ul>
+        <li>Page templates, shared header and footer</li>
+        <li>Navigation and footer links managed from the dashboard</li>
+        <li>A custom menu walker for the design's flat link markup</li>
+        <li>Sticky header that clears the WordPress admin bar</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Editable content</h3>
+      <ul>
+        <li>Every page built from standard WordPress blocks</li>
+        <li>193 of 357 blocks are plain headings, paragraphs and lists</li>
+        <li>Card and step numbers generated by CSS, not typed in</li>
+        <li>Business details inserted by shortcode from one place</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Enquiry handling</h3>
+      <ul>
+        <li>Validated form with nonce and honeypot checks</li>
+        <li>Each enquiry stored as a Lead record before any email</li>
+        <li>Leads listed in the dashboard with sender and service</li>
+        <li>Recipient follows the site's administration email</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section>
+  <div class="section-label">03 &mdash; The pages</div>
+  <h2 class="section-title reveal">The site <em>as it ships</em>.</h2>
+  <div class="gallery">
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/home-hero.webp" width="1280" height="800" loading="lazy" alt="Home page hero with headline, service strapline and a request a proposal button"></div>
+      <figcaption>Home &mdash; the headline, strapline and both buttons are ordinary editable blocks.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/home-services.webp" width="1280" height="800" loading="lazy" alt="Service cards in a bordered grid, each numbered with a title, description and bullet list"></div>
+      <figcaption>Service cards. The 01&ndash;04 numbers come from CSS counters, so they renumber themselves.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/home-process.webp" width="1280" height="800" loading="lazy" alt="Dark section listing four numbered process steps with headings and descriptions"></div>
+      <figcaption>The four-step process section, built from heading and paragraph blocks.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/home-sectors.webp" width="1280" height="800" loading="lazy" alt="Four coloured sector cards for offices, property portfolios, retail and operational sites"></div>
+      <figcaption>Sector cards, each a block group carrying its own colour variant.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/services-detail.webp" width="1280" height="800" loading="lazy" alt="Services page listing each service with a number, description and checklist"></div>
+      <figcaption>Services page &mdash; a numbered row per service with its own checklist.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/sectors-cards.webp" width="1280" height="800" loading="lazy" alt="Sectors page with large coloured panels and a checklist under each sector"></div>
+      <figcaption>Sectors page, with a coloured panel and checklist for each environment.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/about-values.webp" width="1280" height="800" loading="lazy" alt="Dark values section with four numbered values side by side"></div>
+      <figcaption>The values grid, numbered automatically like the other card sets.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/home-assurance.webp" width="1280" height="800" loading="lazy" alt="Assurance section with four numbered points about insurance checks, vetted teams, scopes and follow-up"></div>
+      <figcaption>Assurance points, laid out in a bordered two-by-two grid.</figcaption>
+    </figure>
+    <figure class="reveal tall">
+      <div class="screen"><img src="images/commercial-cleaning-website/mobile-home.webp" width="420" height="1000" loading="lazy" alt="The home page on a phone-width screen with a collapsed menu"></div>
+      <figcaption>Every page was checked at 375, 768, 1024 and 1440&nbsp;pixels wide with no sideways scrolling
+      anywhere. The mobile menu uses a native HTML element, so it opens even if JavaScript never loads.</figcaption>
+    </figure>
+    <figure class="reveal">
+      <div class="screen"><img src="images/commercial-cleaning-website/contact-form.webp" width="1280" height="800" loading="lazy" alt="Contact page with guidance on the left and the enquiry form on the right"></div>
+      <figcaption>The enquiry form. Submitting it stores the lead first, then sends the notification.</figcaption>
+    </figure>
+  </div>
+  <p class="note">The brand name and logo in every screen are a neutral placeholder. No client name, address, email, domain or hosting detail appears anywhere on this page.</p>
+</section>
+
+<!-- ============ EDITABILITY ============ -->
+<section>
+  <div class="section-label">04 &mdash; Matching the design exactly</div>
+  <h2 class="section-title reveal">Editable <em>and</em> pixel-accurate.</h2>
+  <p class="lead reveal">Those two goals pull against each other. Hand-written HTML matches a layout perfectly but
+  cannot be edited safely; WordPress blocks are easy to edit but add markup of their own. The usual compromise is
+  to drop whole sections into raw HTML boxes, which is exactly what makes a site impossible for a client to
+  maintain.</p>
+  <div class="flows">
+    <div class="reveal">
+      <h3>The problem</h3>
+      <p>WordPress wraps every group block in an extra container element. In a layout whose grids are written as
+      direct parent-to-child rules, that one extra element sits between a grid and its columns and quietly breaks
+      the design on every page.</p>
+    </div>
+    <div class="reveal">
+      <h3>The fix</h3>
+      <p>A theme configuration file removes that wrapper, so the markup WordPress produces matches the approved
+      layout element for element. The design's own stylesheet is used untouched; everything WordPress-specific
+      lives in a separate file, so a future design update can be dropped straight in.</p>
+    </div>
+    <div class="reveal">
+      <h3>Proving it</h3>
+      <p>I rendered the approved layout and the finished WordPress pages at the same width and compared them
+      pixel by pixel. The home page differs by <b>0.01%</b> of its pixels &mdash; a one-pixel border offset. The
+      only visible differences anywhere are the contact details I deliberately added.</p>
+    </div>
+    <div class="reveal">
+      <h3>What the client sees</h3>
+      <p>No HTML. Headings, paragraphs and bullet lists behave like any other WordPress page: click the text and
+      type. Card numbering is produced by the stylesheet, so an editor never meets it and it stays correct when
+      items are added, removed or reordered.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENQUIRIES ============ -->
+<section>
+  <div class="section-label">05 &mdash; Enquiries</div>
+  <h2 class="section-title reveal">An enquiry <em>cannot go missing</em>.</h2>
+  <p class="lead reveal">Contact forms that email and nothing else fail silently. A wrong SMTP password, an
+  expired mailbox or a spam filter, and the business never learns that somebody tried to get in touch. This one
+  writes the enquiry down first.</p>
+  <ol class="patterns reveal">
+    <li><b>Store, then send</b><span>Every submission is saved as a private Lead record with all six fields before the notification email is attempted. Mail problems can delay an enquiry; they cannot lose one.</span></li>
+    <li><b>Readable where the owner already works</b><span>Leads appear as their own section of the WordPress dashboard, listed with the sender's email and the service they asked about.</span></li>
+    <li><b>One place sets the recipient</b><span>Notifications go to the address in the site's own settings screen, not to an address written into the code, so the inbox can be changed without a developer.</span></li>
+    <li><b>Spam handled quietly</b><span>A hidden honeypot field plus WordPress nonce verification. Bots that fill the trap get a success page and nothing is recorded, so they stop retrying.</span></li>
+    <li><b>Replies go to the right place</b><span>The sender's address is set as the reply-to header, so answering the notification answers the customer.</span></li>
+    <li><b>Deliverability set up properly</b><span>Authenticated SMTP through the company's own mailbox, with SPF, DKIM and DMARC records, so notifications land in the inbox rather than the spam folder.</span></li>
+  </ol>
+</section>
+
+<!-- ============ LAUNCH ============ -->
+<section>
+  <div class="section-label">06 &mdash; Launch</div>
+  <h2 class="section-title reveal">Faster, and <em>nothing left behind</em>.</h2>
+  <ul class="highlights reveal">
+    <li><b>88% lighter hero image</b>The main photograph arrived as a 2.2&nbsp;MB PNG. A photograph gains nothing from PNG, so it ships as a 259&nbsp;KB JPEG instead &mdash; an average difference of 0.4 of one colour step out of 255, which no eye can see, and a far quicker first paint on a phone.</li>
+    <li><b>Old links still work</b>The redesign replaced eleven pages with five. Each retired address redirects permanently to its nearest equivalent, so bookmarks, printed material and search results keep working instead of landing on an error page.</li>
+    <li><b>Search engines get real information</b>Every page carries its own description, social preview tags and structured business data, generated from the page's own content rather than left to a plugin's defaults.</li>
+    <li><b>Handover in one step</b>The finished site exports as a single migration file that imports onto the client's hosting whole &mdash; theme, content, settings and all &mdash; with the live checks documented for the people taking it over.</li>
+  </ul>
+</section>
+
+<!-- ============ TECHNOLOGY ============ -->
+<section>
+  <div class="section-label">07 &mdash; Technology</div>
+  <h2 class="section-title reveal">The <em>stack</em>.</h2>
+  <dl class="tech reveal">
+    <dt>CMS</dt><dd class="tags"><span>WordPress</span><span>PHP</span><span>Gutenberg block editor</span><span>theme.json</span><span>Custom post type</span><span>Shortcodes</span><span>Custom nav walker</span><span>WP-CLI</span></dd>
+    <dt>Front end</dt><dd class="tags"><span>HTML5</span><span>CSS Grid</span><span>CSS custom properties</span><span>CSS counters</span><span>Responsive breakpoints</span><span>JavaScript</span><span>Native details menu</span></dd>
+    <dt>Forms &amp; mail</dt><dd class="tags"><span>wp_mail</span><span>Nonce verification</span><span>Honeypot</span><span>SMTP</span><span>SPF</span><span>DKIM</span><span>DMARC</span></dd>
+    <dt>SEO</dt><dd class="tags"><span>Per-page meta descriptions</span><span>Open Graph</span><span>JSON-LD structured data</span><span>301 redirects</span><span>Clean permalinks</span></dd>
+    <dt>Environment</dt><dd class="tags"><span>Apache</span><span>MariaDB</span><span>XAMPP</span><span>Shared hosting</span><span>Single-file migration</span></dd>
+    <dt>Verification</dt><dd class="tags"><span>Headless Chrome captures</span><span>Pixel-difference comparison</span><span>FFmpeg</span><span>Responsive sweeps</span><span>End-to-end form tests</span></dd>
+  </dl>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section>
+  <div class="section-label">08 &mdash; Results</div>
+  <h2 class="section-title reveal">What the client <em>ended up with</em>.</h2>
+  <ul class="highlights reveal">
+    <li><b>A site they can edit themselves</b>Every heading, paragraph and list on all five pages is an ordinary WordPress block. Changing the wording is clicking on it and typing &mdash; no HTML, no page builder licence, no developer.</li>
+    <li><b>The approved layout, not an approximation</b>Measured against the signed-off design pixel by pixel, with the differences accounted for one by one.</li>
+    <li><b>Every enquiry accounted for</b>Stored in the dashboard the moment it is submitted, emailed immediately afterwards, and answerable with a single reply.</li>
+    <li><b>Built to be handed over</b>Business details, enquiry recipient and navigation all change from the dashboard. The parts that need code are in one documented file, commented for whoever works on it next.</li>
+  </ul>
+</section>
+
+<!-- ============ CTA ============ -->
+<section>
+  <div class="cta reveal">
+    <div>
+      <h2>Need a site your team can actually edit?</h2>
+      <p>A WordPress build from your design, an existing site made editable again, or a contact form that
+      reliably reaches your inbox &mdash; tell me what you have and I will tell you how I would build it.</p>
+    </div>
+    <a class="button" href="index.html#contact">Contact me &rarr;</a>
+  </div>
+</section>
+
+<footer>
+  <div>Designed &amp; developed by Umair Ahmed &middot; &copy; 2026</div>
+  <div><a href="index.html">umair1611.github.io</a></div>
+  <div><a href="index.html#work">Back to all work &uarr;</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // People who ask for less motion get the video paused with its controls shown.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+</script>
+
+</body>
+</html>

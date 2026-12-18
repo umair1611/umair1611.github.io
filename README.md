@@ -42,6 +42,12 @@ Designed and developed by me: read-only Expert Advisors for MetaTrader 4 and 5 s
 
 Screens, architecture and the full stack: [umair1611.github.io/mt-account-monitoring.html](https://umair1611.github.io/mt-account-monitoring.html)
 
+## Recent project: Commercial Cleaning Website in WordPress
+
+Developed by me: a five-page WordPress site for a commercial cleaning and facilities services company, built so their own staff can edit every heading, paragraph and list from the dashboard without touching HTML or paying for a page builder. It matches its approved layout to 0.01% of pixels, saves every enquiry in the dashboard before the notification email is sent, redirects eleven addresses from the previous site, and ships as a single file that imports onto the client's hosting in one step. Built with WordPress, PHP, Gutenberg blocks, CSS and JavaScript.
+
+Screens, walkthrough and the full stack: [umair1611.github.io/commercial-cleaning-website.html](https://umair1611.github.io/commercial-cleaning-website.html)
+
 ## Contact
 
 Feel free to contact me for any fruitful conversation.
