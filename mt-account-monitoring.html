@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MT4 &amp; MT5 Account Monitoring in Google Sheets — Umair Ahmed</title>
+<meta name="description" content="Case study: read-only MT4 and MT5 EAs, a Google Apps Script web app and a Google Sheets workbook that monitor trading accounts live, with daily, monthly and yearly P&amp;L in EUR. Designed and developed by Umair Ahmed." />
+<meta name="author" content="Umair Ahmed" />
+<link rel="canonical" href="https://umair1611.github.io/mt-account-monitoring.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://umair1611.github.io/mt-account-monitoring.html" />
+<meta property="og:title" content="MT4 &amp; MT5 Account Monitoring in Google Sheets — case study by Umair Ahmed" />
+<meta property="og:description" content="Live status of every MetaTrader 4 and 5 account, daily, monthly and yearly P&amp;L in account currency and EUR, group totals, colour warnings, logs and a nightly archive — inside Google Sheets, without a server." />
+<meta property="og:image" content="https://umair1611.github.io/images/mt-account-monitoring/social.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23d4a574' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --bg-card: #131318;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #ededf0;
+    --text-dim: #8a8a95;
+    --text-mute: #5a5a64;
+    --accent: #d4a574;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(212,165,116,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: 0.86em; color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,12,0.6);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 500; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 13px; font-family: var(--mono); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---------- LAYOUT ---------- */
+  section { padding: 96px 48px; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+    margin-bottom: 40px; max-width: 900px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text-dim); max-width: 860px; }
+  .lead strong { color: var(--text); font-weight: 400; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 150px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(44px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.04em;
+    margin: 28px 0 28px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 48px 0 56px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .meta dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px; }
+  .meta dd { font-size: 15px; color: var(--text); }
+  .screen {
+    border: 1px solid var(--line-strong); background: var(--bg-card);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .screen video, .screen img { display: block; width: 100%; height: auto; }
+  .caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+  /* ---------- CARDS ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .card { background: var(--bg); padding: 32px 28px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .card ul { list-style: none; color: var(--text-dim); font-size: 15px; }
+  .card li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+
+  /* ---------- SCREENS: one tab per sheet, like the workbook ---------- */
+  .sheet { display: grid; gap: 48px; }
+  .sheet.js { gap: 0; }
+  .sheet figure { margin: 0; }
+  .sheet figcaption { margin-top: 14px; font-size: 15px; color: var(--text-dim); max-width: 900px; }
+  .sheet-tabs {
+    display: flex; gap: 4px; position: relative; overflow-x: auto; scrollbar-width: thin;
+    margin-bottom: 18px; border-bottom: 1px solid var(--line-strong);
+  }
+  .sheet-tabs button {
+    flex-shrink: 0; padding: 10px 14px; margin-bottom: -1px;
+    background: none; border: 0; border-bottom: 2px solid transparent;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); cursor: pointer;
+  }
+  .sheet-tabs button:hover { color: var(--text); }
+  .sheet-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .sheet-tabs button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .note { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+
+  /* ---------- ARCHITECTURE ---------- */
+  .diagram { border: 1px solid var(--line); background: var(--bg-soft); padding: 24px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin-top: 40px; }
+  .flows h3 { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+  .flows p { color: var(--text-dim); font-size: 15px; }
+
+  /* ---------- PATTERNS ---------- */
+  .patterns { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; counter-reset: p; }
+  .patterns li { padding: 18px 0; border-top: 1px solid var(--line); counter-increment: p; }
+  .patterns b { display: block; font-weight: 400; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+  .patterns b::before { content: counter(p, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .patterns span { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- TECH ---------- */
+  .tech { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .tech dt, .tech dd { padding: 18px 0; border-top: 1px solid var(--line); }
+  .tech dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span {
+    font-family: var(--mono); font-size: 11px; padding: 5px 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .highlights { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .highlights li { background: var(--bg); padding: 28px; color: var(--text-dim); font-size: 15px; }
+  .highlights b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+
+  /* ---------- CTA ---------- */
+  .cta { border: 1px solid var(--line-strong); background: var(--bg-card); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; line-height: 1.15; max-width: 720px; }
+  .cta p { color: var(--text-dim); margin-top: 12px; max-width: 720px; }
+  .button {
+    flex-shrink: 0; display: inline-block; padding: 16px 28px; background: var(--accent); color: #111;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-decoration: none; font-weight: 500;
+  }
+  .button:hover { background: #e2b98c; }
+
+  footer {
+    padding: 32px 48px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    .hero { padding-top: 120px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .grid-3, .flows, .patterns, .highlights { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+    .tech dt { border-top: 1px solid var(--line); padding-bottom: 0; }
+    .tech dd { border-top: 0; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">Umair <span>Ahmed.</span></a>
+  <div class="nav-links">
+    <a href="index.html#work">All work</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <a class="back" href="index.html#work">← Selected work</a>
+  <h1>MT4 &amp; MT5 monitoring <em>in Google Sheets</em></h1>
+  <p class="lead">A trading company wanted to see all of its MetaTrader&nbsp;4 and MetaTrader&nbsp;5 accounts in one
+  place, live, without running a server. <strong>I designed and developed the whole system myself</strong>: a
+  read-only EA for MT4 and one for MT5 that report every account each minute, a web app on Google Apps Script
+  that checks and records every report, and a Google Sheets workbook that turns the reports into live status,
+  daily, monthly and yearly P&amp;L in account currency and in EUR, group totals, colour warnings, a full log
+  and a nightly archive.</p>
+
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Sole developer — designed and built the EAs, backend, workbook and guides</dd></div>
+    <div><dt>Client</dt><dd>A company with MT4 and MT5 trading accounts</dd></div>
+    <div><dt>Year</dt><dd>2026 · live in production</dd></div>
+    <div><dt>Stack</dt><dd>MQL4 · MQL5 · Google Apps Script · Google Sheets</dd></div>
+  </dl>
+
+  <div class="screen reveal">
+    <video autoplay muted loop playsinline preload="metadata" width="1280" height="800"
+           poster="images/mt-account-monitoring/walkthrough-poster.webp"
+           aria-label="Walkthrough of the monitoring workbook: live accounts updating, new snapshots arriving, daily, monthly and year-to-date P&amp;L, group totals, settings and logs">
+      <source src="images/mt-account-monitoring/walkthrough.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="caption">26-second walkthrough: live accounts → raw feed → daily, monthly and yearly P&amp;L → totals → settings → logs. Sample accounts and figures; no client data is shown.</p>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section>
+  <div class="section-label">01 — The challenge</div>
+  <h2 class="section-title reveal">Every account, every minute, <em>one spreadsheet</em>.</h2>
+  <p class="lead reveal">The client trades through MT4 and MT5 accounts in EUR, GBP and USD. They wanted one place
+  to see every account live — balance, equity, margin, drawdown and whether its terminal is still reporting —
+  together with daily, monthly and yearly results converted to EUR, totals per group, colour warnings and a
+  full log. It had to run inside their own Google account with no server to look after, and keep working as
+  the history grows by thousands of rows a day.</p>
+</section>
+
+<!-- ============ WHAT I BUILT ============ -->
+<section>
+  <div class="section-label">02 — What I built</div>
+  <h2 class="section-title reveal">From every terminal <em>to one workbook</em>.</h2>
+  <div class="grid-3 reveal">
+    <div class="card">
+      <h3>MT4 &amp; MT5 EAs</h3>
+      <ul>
+        <li>Read-only: they never open, change or close a trade</li>
+        <li>Balance, equity, margin, open positions and floating P&amp;L every 60 seconds</li>
+        <li>Totals of the whole history: deposits, withdrawals, credit, realised P&amp;L, commission, swap</li>
+        <li>Month and year to date from the broker's own deal history, in broker time</li>
+        <li>HTTPS with a token, an address whitelist, a timeout and a retry</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Web app on Apps Script</h3>
+      <ul>
+        <li>Receives every report as JSON over HTTPS</li>
+        <li>Rejects a wrong token, skips repeated and out-of-order reports, and logs both</li>
+        <li>One writer at a time through a script lock</li>
+        <li>Converts to EUR at the rate of the day, fixed when stored</li>
+        <li>A switch in the sheet pauses intake for maintenance</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The workbook</h3>
+      <ul>
+        <li>12 tabs with set columns, number formats and frozen headers</li>
+        <li>A live row per account, marked Online, Delayed or Offline</li>
+        <li>Colours for margin level, drawdown and profit or loss</li>
+        <li>Limits, time mode and P&amp;L logic set on the settings tab</li>
+        <li>Three groupings of the client's own choice for every account</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Results and totals</h3>
+      <ul>
+        <li>Daily, monthly, year-to-date and since-inception P&amp;L per account</li>
+        <li>Totals for all accounts, each group and each custom grouping</li>
+        <li>Account currency and EUR side by side</li>
+        <li>Days in broker time or UTC; P&amp;L as closed net, closed gross or equity</li>
+        <li>Months before the go-live can be entered by hand</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Archive and upkeep</h3>
+      <ul>
+        <li>90 days of snapshots kept in the sheet</li>
+        <li>Older rows moved each night to one CSV file per month in Google Drive</li>
+        <li>First and last row of every day and the daily highs and lows kept for good</li>
+        <li>Compact layout that stays under Google's 10-million-cell limit</li>
+        <li>Routines to pause and resume intake or remove an account's data</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Setup and guides</h3>
+      <ul>
+        <li>One workbook, endpoint and token per set of accounts</li>
+        <li>A setup routine builds the tabs, formats and triggers</li>
+        <li>Installation guide for a new Google account</li>
+        <li>Usage guide that explains every column</li>
+        <li>Acceptance runbook and a test sender for sample reports</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENS ============ -->
+<section>
+  <div class="section-label">03 — Screens</div>
+  <h2 class="section-title reveal">The workbook, <em>tab by tab</em>.</h2>
+  <div class="sheet reveal">
+    <figure id="sheet-accounts-latest" data-tab="accounts_latest">
+      <div class="screen"><img src="images/mt-account-monitoring/accounts-latest.webp" width="1280" height="800" loading="lazy" alt="The accounts_latest tab: one row per account with balance, equity, margin level and drawdown, coloured green, amber or red, and an Online, Delayed or Offline status"></div>
+      <figcaption><code>accounts_latest</code> — one live row per account: balance, equity, margin level, floating drawdown and status, coloured by the limits on the settings tab.</figcaption>
+    </figure>
+    <figure id="sheet-snapshots" data-tab="snapshots">
+      <div class="screen"><img src="images/mt-account-monitoring/snapshots.webp" width="1280" height="800" loading="lazy" alt="The snapshots tab: one row per account per report, with snapshot ID, times and account figures"></div>
+      <figcaption><code>snapshots</code> — the raw feed, one row per account per report. It is only ever appended to; every other tab is built from it.</figcaption>
+    </figure>
+    <figure id="sheet-daily-pnl" data-tab="daily_pnl">
+      <div class="screen"><img src="images/mt-account-monitoring/daily-pnl.webp" width="1280" height="800" loading="lazy" alt="The daily_pnl tab: start and end balance and equity per account and day, with the day's profit or loss coloured"></div>
+      <figcaption><code>daily_pnl</code> — each account's day: opening and closing balance and equity, highs and lows, deposits and withdrawals, and the day's P&amp;L in account currency and EUR.</figcaption>
+    </figure>
+    <figure id="sheet-monthly-pnl" data-tab="monthly_pnl">
+      <div class="screen"><img src="images/mt-account-monitoring/monthly-pnl.webp" width="1280" height="800" loading="lazy" alt="The monthly_pnl tab: monthly profit or loss per account"></div>
+      <figcaption><code>monthly_pnl</code> — the same per month, rebuilt from the daily rows every five minutes.</figcaption>
+    </figure>
+    <figure id="sheet-ytd-summary" data-tab="ytd_summary">
+      <div class="screen"><img src="images/mt-account-monitoring/ytd-summary.webp" width="1280" height="800" loading="lazy" alt="The ytd_summary tab: year-to-date and since-inception profit or loss per account with yearly highs and lows"></div>
+      <figcaption><code>ytd_summary</code> — year to date and since inception, with the year's highs and lows of balance, equity, drawdown and margin.</figcaption>
+    </figure>
+    <figure id="sheet-aggregates" data-tab="aggregates">
+      <div class="screen"><img src="images/mt-account-monitoring/aggregates.webp" width="1280" height="800" loading="lazy" alt="The aggregates tab: totals for all accounts, each group and each custom grouping, in EUR"></div>
+      <figcaption><code>aggregates</code> — totals for all accounts, each group and each custom grouping: balance, equity, drawdown, lowest margin level, and P&amp;L for the day, month and year.</figcaption>
+    </figure>
+    <figure id="sheet-account-metadata" data-tab="account_metadata">
+      <div class="screen"><img src="images/mt-account-monitoring/account-metadata.webp" width="1280" height="800" loading="lazy" alt="The account_metadata tab: name, broker, platform, group and three custom groupings per account"></div>
+      <figcaption><code>account_metadata</code> — name, group and the client's own groupings per account. An edit here is applied to every tab and summary straight away.</figcaption>
+    </figure>
+    <figure id="sheet-key-rows" data-tab="key_rows">
+      <div class="screen"><img src="images/mt-account-monitoring/key-rows.webp" width="1280" height="800" loading="lazy" alt="The key_rows tab: archived snapshots kept in the workbook, each with the reasons it was kept"></div>
+      <figcaption><code>key_rows</code> — snapshots kept for good when old rows go to the archive, each with the reason it was kept.</figcaption>
+    </figure>
+    <figure id="sheet-fx-rates" data-tab="fx_rates">
+      <div class="screen"><img src="images/mt-account-monitoring/fx-rates.webp" width="1280" height="800" loading="lazy" alt="The fx_rates tab: EUR conversion rates with the date each applies from"></div>
+      <figcaption><code>fx_rates</code> — EUR rates with the date they apply from. A new rate never changes rows stored before it.</figcaption>
+    </figure>
+    <figure id="sheet-settings" data-tab="settings">
+      <div class="screen"><img src="images/mt-account-monitoring/settings.webp" width="1280" height="800" loading="lazy" alt="The settings tab: colour limits, status times, time mode, P&amp;L logic and retention, each with a description; the token is masked"></div>
+      <figcaption><code>settings</code> — colour limits, status times, time mode, P&amp;L logic, retention and refresh interval, changed in the sheet rather than in code.</figcaption>
+    </figure>
+    <figure id="sheet-logs" data-tab="logs">
+      <div class="screen"><img src="images/mt-account-monitoring/logs.webp" width="1280" height="800" loading="lazy" alt="The logs tab: rejected tokens, skipped duplicate and out-of-order reports, pauses and archive runs"></div>
+      <figcaption><code>logs</code> — every rejected token, skipped report, pause and archive run, with its time and details.</figcaption>
+    </figure>
+  </div>
+  <p class="note">All screens and the video show a demo of the workbook with sample accounts and figures — its real tabs, columns and colour rules. No client data, tokens or addresses are shown.</p>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section>
+  <div class="section-label">04 — Architecture</div>
+  <h2 class="section-title reveal">No server: <em>just MetaTrader and Google</em>.</h2>
+  <div class="diagram reveal">
+    <svg viewBox="0 0 1000 430" role="img" aria-label="Architecture: a read-only EA in every MT4 and MT5 terminal posts JSON over HTTPS every 60 seconds to a Google Apps Script web app, which checks each report and writes it to the Google Sheets workbook; time-driven triggers refresh statuses and summaries and archive old rows to Google Drive; the client's team opens the workbook in Google Sheets.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d4a574"/></marker>
+      </defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#8a8a95">
+        <!-- trading terminals -->
+        <rect x="16" y="30" width="274" height="370" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="32" y="56" fill="#d4a574" letter-spacing="1.5">TRADING TERMINALS</text>
+        <rect x="40" y="80" width="226" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="56" y="110" fill="#ededf0" font-size="14">MetaTrader 4</text>
+        <text x="56" y="134">bridge EA · MQL4</text>
+        <rect x="40" y="184" width="226" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="56" y="214" fill="#ededf0" font-size="14">MetaTrader 5</text>
+        <text x="56" y="238">bridge EA · MQL5</text>
+        <rect x="40" y="288" width="226" height="64" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 3"/>
+        <text x="56" y="314" fill="#ededf0" font-size="13">+ one EA per account</text>
+        <text x="56" y="336">read-only · never trades</text>
+        <text x="32" y="384" fill="#5a5a64">Windows PC or VPS</text>
+
+        <!-- EA reports -->
+        <path d="M266 118 C 330 118, 340 112, 410 112" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M266 222 C 340 222, 340 124, 410 124" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M266 320 C 350 320, 350 136, 410 136" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="298" y="80" fill="#5a5a64">every 60 s</text>
+        <text x="298" y="96">HTTPS · JSON</text>
+
+        <!-- Google Apps Script -->
+        <rect x="390" y="30" width="290" height="370" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="406" y="56" fill="#d4a574" letter-spacing="1.5">GOOGLE APPS SCRIPT</text>
+        <rect x="414" y="80" width="242" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="430" y="110" fill="#ededf0" font-size="14">Web app · doPost</text>
+        <text x="430" y="134">token · lock · de-dupe · EUR</text>
+        <rect x="414" y="184" width="242" height="108" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="430" y="212" fill="#ededf0" font-size="14">Time-driven triggers</text>
+        <text x="430" y="238">every 1 min · status</text>
+        <text x="430" y="258">every 5 min · summaries</text>
+        <text x="430" y="278">daily 02:00 · archive</text>
+        <rect x="414" y="316" width="242" height="60" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="430" y="342" fill="#ededf0" font-size="14">Setup &amp; admin</text>
+        <text x="430" y="364">new instance · pause · purge</text>
+
+        <!-- Google Sheets, Drive and the people who use it -->
+        <text x="780" y="56" fill="#d4a574" letter-spacing="1.5">SAME GOOGLE ACCOUNT</text>
+        <rect x="780" y="80" width="204" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="796" y="110" fill="#ededf0" font-size="14">Google Sheets</text>
+        <text x="796" y="134">12 tabs · one workbook</text>
+        <rect x="780" y="196" width="204" height="60" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="796" y="222" fill="#ededf0" font-size="14">Client's team</text>
+        <text x="796" y="244">browser · Sheets app</text>
+        <rect x="780" y="300" width="204" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="796" y="330" fill="#ededf0" font-size="14">Google Drive</text>
+        <text x="796" y="354">monthly CSV archive</text>
+        <line x1="660" y1="118" x2="776" y2="118" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M660 214 C 720 214, 720 146, 776 146" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M660 270 C 720 270, 720 338, 776 338" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <line x1="882" y1="160" x2="882" y2="192" stroke="#d4a574" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <text x="892" y="181" font-size="11">view · edit</text>
+      </g>
+    </svg>
+  </div>
+  <div class="flows">
+    <div class="reveal">
+      <h3>Terminal → web app</h3>
+      <p>Every 60 seconds by default, each EA reads its account — balance, equity, margin, open positions,
+      floating P&amp;L and the totals of the whole account history — and posts it as JSON over HTTPS. Closed
+      P&amp;L for the month and the year comes from the broker's own deal history. The EA only reads: it never
+      opens, changes or closes a trade.</p>
+    </div>
+    <div class="reveal">
+      <h3>Web app → workbook</h3>
+      <p>The web app checks the token, takes a script lock so that two terminals never write at the same
+      moment, skips repeated and out-of-order reports, converts each figure to EUR at the rate of that day,
+      appends the snapshot and updates the account's live row.</p>
+    </div>
+    <div class="reveal">
+      <h3>Every minute, every five minutes</h3>
+      <p>One trigger re-checks every account's status from the age of its last report: Online, Delayed after
+      90 seconds, Offline after 10 minutes. Another rebuilds the daily, monthly, year-to-date and group
+      totals from the snapshots.</p>
+    </div>
+    <div class="reveal">
+      <h3>Every night</h3>
+      <p>At 02:00 the archiver moves snapshots older than 90 days into one CSV file per month on Google Drive,
+      keeps the rows that matter — first and last of each day, daily highs and lows — and logs the run.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+<section>
+  <div class="section-label">05 — Design</div>
+  <h2 class="section-title reveal">Patterns and techniques <em>behind it</em>.</h2>
+  <ol class="patterns reveal">
+    <li><b>Append-only source of truth</b><span>Snapshots are never edited. Every other tab is derived from them, so any summary can be rebuilt at any time.</span></li>
+    <li><b>Idempotent ingestion</b><span>Each report carries an ID made of its time, account and server; a repeated or older report is skipped and logged, never counted twice.</span></li>
+    <li><b>Shared secret and allow-list</b><span>The web app accepts only reports with the instance's token; the EA sends only to addresses on its whitelist, with a timeout and one retry.</span></li>
+    <li><b>Serialised writes</b><span>A script lock lets many terminals report in the same second without two writes overlapping.</span></li>
+    <li><b>Effective-dated FX, fixed at ingestion</b><span>Each snapshot stores the EUR rate valid on its day, so a new rate never rewrites history.</span></li>
+    <li><b>Configuration in the sheet</b><span>Colour limits, status times, time mode, P&amp;L logic and retention live on the settings tab, not in code.</span></li>
+    <li><b>Heartbeat status</b><span>Online, Delayed or Offline from the age of each account's last report, re-checked every minute.</span></li>
+    <li><b>Broker-side month and year to date</b><span>The EA reads closed P&amp;L for the month and the year from the broker's history, in broker time, so a gap in reporting loses nothing.</span></li>
+    <li><b>Anomaly-safe accounting</b><span>A sudden change in how much history a terminal shows is detected and carried forward, instead of turning up as a fake profit or loss.</span></li>
+    <li><b>Retention with key rows</b><span>90 days stay in the sheet; older rows go to monthly CSV files on Drive, while the first, last, highest and lowest of each day stay in the workbook.</span></li>
+    <li><b>Built for the 10-million-cell limit</b><span>A compact snapshot layout, trimmed tabs and the archive keep a workbook that grows every minute well within Google's cap.</span></li>
+    <li><b>One instance per set of accounts</b><span>Each workbook has its own endpoint and token; a setup routine builds the tabs, formats and triggers of a new one.</span></li>
+  </ol>
+</section>
+
+<!-- ============ TECHNOLOGY ============ -->
+<section>
+  <div class="section-label">06 — Technology</div>
+  <h2 class="section-title reveal">The <em>stack</em>.</h2>
+  <dl class="tech reveal">
+    <dt>Trading</dt><dd class="tags"><span>MQL4</span><span>MQL5</span><span>MetaTrader 4</span><span>MetaTrader 5</span><span>WebRequest</span><span>Account &amp; deal history</span><span>JSON over HTTPS</span></dd>
+    <dt>Backend</dt><dd class="tags"><span>Google Apps Script (V8)</span><span>JavaScript</span><span>Web app (doPost / doGet)</span><span>LockService</span><span>PropertiesService</span><span>Time-driven triggers</span><span>onEdit trigger</span></dd>
+    <dt>Data</dt><dd class="tags"><span>Google Sheets</span><span>SpreadsheetApp</span><span>Conditional formatting</span><span>Number formats</span><span>Sheet protection (warning only)</span><span>Google Drive</span><span>CSV archive</span></dd>
+    <dt>Testing</dt><dd class="tags"><span>Node.js scripts</span><span>Sample report sender</span><span>Scaffold validator</span><span>Acceptance runbook</span></dd>
+    <dt>Documentation</dt><dd class="tags"><span>Installation guide</span><span>Usage &amp; column guide</span><span>HTML user guide</span></dd>
+  </dl>
+</section>
+
+<!-- ============ HIGHLIGHTS ============ -->
+<section>
+  <div class="section-label">07 — Results</div>
+  <h2 class="section-title reveal">Running <em>every minute</em>.</h2>
+  <ul class="highlights reveal">
+    <li><b>No server to run</b>Everything runs inside the client's own Google account: Apps Script receives the reports, Sheets holds the data and Drive keeps the archive. There is nothing to host or patch.</li>
+    <li><b>In production since March 2026</b>MT4 and MT5 accounts in EUR, GBP and USD report into one workbook every minute, with results in account currency and EUR side by side.</li>
+    <li><b>Nothing lost in a gap</b>When a terminal or its connection is down, the month and year results still come out right: closed P&amp;L is read from the broker's history as soon as the EA reports again.</li>
+    <li><b>Made to keep running</b>Built around Google's 10-million-cell limit: a compact layout, a 90-day window in the sheet and a monthly archive on Drive keep the workbook within its limits as history grows.</li>
+  </ul>
+</section>
+
+<!-- ============ CTA ============ -->
+<section>
+  <div class="cta reveal">
+    <div>
+      <h2>Need your accounts in one place?</h2>
+      <p>A live view of your MT4 and MT5 accounts in Google Sheets, an EA that reports to your own dashboard,
+      or daily and monthly figures for your team — I can walk you through this system with sample data and
+      tell you how I would build yours.</p>
+    </div>
+    <a class="button" href="index.html#contact">Contact me →</a>
+  </div>
+</section>
+
+<footer>
+  <div>Designed &amp; developed by Umair Ahmed · © 2026</div>
+  <div><a href="index.html">umair1611.github.io</a></div>
+  <div><a href="index.html#work">Back to all work ↑</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // People who ask for less motion get the video paused with its controls shown.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+  // Screens: one tab per sheet, as in the workbook. Without JavaScript the screens stay listed one below the other.
+  (function () {
+    const sheet = document.querySelector('.sheet');
+    if (!sheet) return;
+    const panels = Array.from(sheet.querySelectorAll('figure[data-tab]'));
+    const strip = document.createElement('div');
+    strip.className = 'sheet-tabs';
+    strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', 'Workbook tabs');
+    const tabs = panels.map((panel, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = 'tab-' + panel.id;
+      tab.textContent = panel.dataset.tab;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: panels.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = (to + panels.length) % panels.length;
+        select(next);
+        tabs[next].focus();
+      });
+      strip.appendChild(tab);
+      return tab;
+    });
+    function select(i) {
+      tabs.forEach((tab, j) => {
+        tab.setAttribute('aria-selected', String(i === j));
+        tab.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+      const tab = tabs[i];
+      if (tab.offsetLeft < strip.scrollLeft || tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = tab.offsetLeft - 16;
+      }
+    }
+    sheet.insertBefore(strip, panels[0]);
+    sheet.classList.add('js');
+    select(0);
+  })();
+</script>
+</body>
+</html>

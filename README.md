@@ -36,6 +36,12 @@ A web platform and MetaTrader 5 EA that run a hedged forex swap service end to e
 
 Screens, architecture and the full stack: [umair1611.github.io/swap-trading-platform.html](https://umair1611.github.io/swap-trading-platform.html)
 
+## Recent project: MT4 & MT5 Account Monitoring in Google Sheets
+
+Designed and developed by me: read-only Expert Advisors for MetaTrader 4 and 5 send every account's balance, equity, margin and results each minute to a web app on Google Apps Script, which records them in a Google Sheets workbook with live Online / Delayed / Offline status, daily, monthly and yearly P&L in account currency and EUR, totals per group, colour warnings, a full log and a nightly archive to Google Drive. No server to run. Built with MQL4, MQL5 and Google Apps Script (JavaScript).
+
+Screens, architecture and the full stack: [umair1611.github.io/mt-account-monitoring.html](https://umair1611.github.io/mt-account-monitoring.html)
+
 ## Contact
 
 Feel free to contact me for any fruitful conversation.

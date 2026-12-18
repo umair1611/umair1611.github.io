@@ -960,7 +960,7 @@
 <!-- ============ PROJECTS ============ -->
 <section id="work">
   <div class="section-label">03 — Selected Work</div>
-  <h2 class="section-title">Thirteen projects, <em>from trading bots to legal AI</em>.</h2>
+  <h2 class="section-title">Fourteen projects, <em>from trading bots to legal AI</em>.</h2>
 
   <div class="projects-grid">
 
@@ -1008,10 +1008,33 @@
       </div>
     </a>
 
-    <!-- Project 3: Gold Scalping EA for MetaTrader 5 -->
-    <a class="project project-wide project-text reveal" href="#contact">
+    <!-- Project 3: MT4 & MT5 account monitoring in Google Sheets (the full write-up is mt-account-monitoring.html) -->
+    <a class="project project-wide reveal" href="mt-account-monitoring.html">
+      <div class="project-visual">
+        <video data-autoplay muted loop playsinline preload="none" width="1280" height="800" poster="images/mt-account-monitoring/walkthrough-poster.webp" aria-label="Walkthrough of the monitoring workbook with sample accounts: live status, daily, monthly and yearly P&amp;L, totals and logs">
+          <source src="images/mt-account-monitoring/walkthrough.mp4" type="video/mp4">
+        </video>
+      </div>
       <div class="project-info">
         <div class="project-num">PROJECT 003</div>
+        <h3 class="project-title">MT4 &amp; MT5 Account Monitoring in Google Sheets</h3>
+        <p class="project-desc">Designed and developed by me end to end: read-only EAs for MetaTrader 4 and 5 report every account each minute to a web app on Google Apps Script, which records it in a Google Sheets workbook with live status, daily, monthly and yearly P&amp;L in account currency and EUR, group totals, colour warnings, a full log and a nightly archive. No server to run.</p>
+        <ul class="project-points">
+          <li>Every MT4 and MT5 account on one live tab, marked Online, Delayed or Offline</li>
+          <li>Token check, repeated reports skipped, EUR rates fixed per day, everything logged</li>
+          <li>90 days in the sheet, older rows archived to Google Drive, built around the 10-million-cell limit</li>
+        </ul>
+        <div class="project-tech">
+          <span>MQL4</span><span>MQL5</span><span>MetaTrader 4</span><span>MetaTrader 5</span><span>Google Apps Script</span><span>Google Sheets</span><span>Google Drive</span>
+        </div>
+        <span class="project-link">Read the case study →</span>
+      </div>
+    </a>
+
+    <!-- Project 4: Gold Scalping EA for MetaTrader 5 -->
+    <a class="project project-wide project-text reveal" href="#contact">
+      <div class="project-info">
+        <div class="project-num">PROJECT 004</div>
         <h3 class="project-title">Gold Scalping EA for MetaTrader 5</h3>
         <p class="project-desc">An Expert Advisor that trades gold (XAUUSD) on the 1-minute chart. Its own indicator reads the market structure and marks every signal on the chart. The EA opens each trade with a stop and a target, sizes it by the risk you set, and can stop for the day at your loss or profit limit. Trading carries risk, and no EA can promise a profit.</p>
         <ul class="project-points">
