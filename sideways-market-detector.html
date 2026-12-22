@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sideways Market Detector for MetaTrader 5 &mdash; Umair Ahmed</title>
+<meta name="description" content="Case study: a MetaTrader 5 indicator that marks sideways ranges on a chart in real time, tuned against hand-labelled ranges on gold, and measured honestly as a trading filter. Built by Umair Ahmed." />
+<meta name="author" content="Umair Ahmed" />
+<link rel="canonical" href="https://umair1611.github.io/sideways-market-detector.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://umair1611.github.io/sideways-market-detector.html" />
+<meta property="og:title" content="Sideways Market Detector for MetaTrader 5 &mdash; case study by Umair Ahmed" />
+<meta property="og:description" content="Real-time range detection on a MetaTrader 5 chart: five candidate detectors, tuning against 69 hand-drawn ranges, and a measured answer on what the signal is actually worth." />
+<meta property="og:image" content="https://umair1611.github.io/images/sideways-market-detector/ranges-detected.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23d4a574' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --bg-card: #131318;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #ededf0;
+    --text-dim: #8a8a95;
+    --text-mute: #5a5a64;
+    --accent: #d4a574;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(212,165,116,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: 0.86em; color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,12,0.6);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 500; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 13px; font-family: var(--mono); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---------- LAYOUT ---------- */
+  section { padding: 96px 48px; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+    margin-bottom: 40px; max-width: 900px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text-dim); max-width: 860px; }
+  .lead strong { color: var(--text); font-weight: 400; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 150px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(44px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.04em;
+    margin: 28px 0 28px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 48px 0 56px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .meta dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px; }
+  .meta dd { font-size: 15px; color: var(--text); }
+  .screen {
+    border: 1px solid var(--line-strong); background: var(--bg-card);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .screen video, .screen img { display: block; width: 100%; height: auto; }
+  .caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+  /* ---------- CARDS ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .card { background: var(--bg); padding: 32px 28px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .card ul { list-style: none; color: var(--text-dim); font-size: 15px; }
+  .card li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+
+  /* ---------- SCREENS: one tab per sheet, like the workbook ---------- */
+  .sheet { display: grid; gap: 48px; }
+  .sheet.js { gap: 0; }
+  .sheet figure { margin: 0; }
+  .sheet figcaption { margin-top: 14px; font-size: 15px; color: var(--text-dim); max-width: 900px; }
+  .sheet-tabs {
+    display: flex; gap: 4px; position: relative; overflow-x: auto; scrollbar-width: thin;
+    margin-bottom: 18px; border-bottom: 1px solid var(--line-strong);
+  }
+  .sheet-tabs button {
+    flex-shrink: 0; padding: 10px 14px; margin-bottom: -1px;
+    background: none; border: 0; border-bottom: 2px solid transparent;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); cursor: pointer;
+  }
+  .sheet-tabs button:hover { color: var(--text); }
+  .sheet-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .sheet-tabs button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .note { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+
+  /* ---------- ARCHITECTURE ---------- */
+  .diagram { border: 1px solid var(--line); background: var(--bg-soft); padding: 24px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin-top: 40px; }
+  .flows h3 { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+  .flows p { color: var(--text-dim); font-size: 15px; }
+
+  /* ---------- PATTERNS ---------- */
+  .patterns { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; counter-reset: p; }
+  .patterns li { padding: 18px 0; border-top: 1px solid var(--line); counter-increment: p; }
+  .patterns b { display: block; font-weight: 400; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+  .patterns b::before { content: counter(p, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .patterns span { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- TECH ---------- */
+  .tech { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .tech dt, .tech dd { padding: 18px 0; border-top: 1px solid var(--line); }
+  .tech dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span {
+    font-family: var(--mono); font-size: 11px; padding: 5px 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .highlights { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .highlights li { background: var(--bg); padding: 28px; color: var(--text-dim); font-size: 15px; }
+  .highlights b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+
+  /* ---------- CTA ---------- */
+  .cta { border: 1px solid var(--line-strong); background: var(--bg-card); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; line-height: 1.15; max-width: 720px; }
+  .cta p { color: var(--text-dim); margin-top: 12px; max-width: 720px; }
+  .button {
+    flex-shrink: 0; display: inline-block; padding: 16px 28px; background: var(--accent); color: #111;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-decoration: none; font-weight: 500;
+  }
+  .button:hover { background: #e2b98c; }
+
+  footer {
+    padding: 32px 48px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    .hero { padding-top: 120px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .grid-3, .flows, .patterns, .highlights { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+    .tech dt { border-top: 1px solid var(--line); padding-bottom: 0; }
+    .tech dd { border-top: 0; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style></head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">Umair <span>Ahmed.</span></a>
+  <div class="nav-links">
+    <a href="index.html#work">All work</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <a class="back" href="index.html#work">&larr; Selected work</a>
+  <h1>Sideways market detector <em>for MetaTrader&nbsp;5</em></h1>
+  <p class="lead">Most trading systems lose money in a flat market, so I set out to build an indicator that
+  recognises one while it is happening and marks it on the chart. <strong>I designed, built and tested the whole
+  thing myself</strong>: five candidate detectors in MQL5, a Python research harness that replays two hundred
+  thousand one-minute bars in about a second, tuning against ranges I drew by hand, and an Expert Advisor that
+  puts the result to work &mdash; or stands aside when the numbers say it should.</p>
+
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Sole developer &mdash; research, indicators, EA, tooling and documents</dd></div>
+    <div><dt>Project</dt><dd>Own research project on range detection in MetaTrader&nbsp;5</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Stack</dt><dd>MQL5 &middot; MetaTrader&nbsp;5 Strategy Tester &middot; Python &middot; NumPy</dd></div>
+  </dl>
+
+  <div class="screen reveal">
+    <video data-autoplay muted loop playsinline preload="none" width="1280" height="700"
+           poster="images/sideways-market-detector/walkthrough-poster.webp"
+           aria-label="Ranges being detected on a one-minute gold chart as price advances, with the trend filter below">
+      <source src="images/sideways-market-detector/walkthrough.mp4" type="video/mp4">
+    </video>
+    <p class="note">Ranges marked as price advances. The panel underneath is the trend filter that blocks a box
+    when the recent closes fit a straight line too well.</p>
+  </div>
+</section>
+
+<!-- ============ THE PROBLEM ============ -->
+<section>
+  <p class="section-label">The problem</p>
+  <h2 class="section-title reveal">A flat market <em>looks obvious afterwards</em></h2>
+  <p class="lead reveal">Drawing a box around a range on a chart you have already seen is easy. Deciding that one is
+  forming, on the bar that is closing right now, is a different problem: the evidence that proves a range existed
+  only arrives once the range is nearly over. The whole project is about that gap, and about being straight with
+  myself over how much of it can actually be closed.</p>
+
+  <div class="cards">
+    <div class="card reveal">
+      <h3>Five detectors, not one</h3>
+      <p>Swing structure with higher lows and lower highs, an adaptive moving average channel, a session and
+      volume profile, a ported range-exhaustion oscillator, and a triple ADX with a session filter. Each one is a
+      separate indicator so they can be compared on the same data instead of argued about.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Measured, not eyeballed</h3>
+      <p>Every candidate was scored on two hundred thousand one-minute bars of gold. The research runs in a NumPy
+      copy of the indicator that reproduces MetaTrader's own moving average, ADX, Bollinger and ATR maths, so a
+      setting that wins in research behaves the same way on the chart.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Tuned against a human</h3>
+      <p>I marked sixty-nine ranges by hand on a week of gold, exported them with a small script, and tuned the
+      detector to match them. Matching was scored several ways, from "within a few candles" through to "overlaps
+      by ten candles or more".</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ON THE CHART ============ -->
+<section>
+  <p class="section-label">On the chart</p>
+  <h2 class="section-title reveal">What it draws</h2>
+  <p class="lead reveal">A box starts within a few candles of the range forming and grows with it. Its top and
+  bottom lock in early so the shape never gets rewritten behind you, and a box the chart has committed to is never
+  quietly deleted &mdash; if it later turns out to be part of a trend it is recoloured, not removed.</p>
+
+  <div class="screen reveal">
+    <img src="images/sideways-market-detector/ranges-detected.webp" width="1280" height="764" loading="lazy"
+         alt="Gold one-minute chart with blue boxes over sideways phases, two moving averages, and the trend filter below" />
+    <p class="note">Ranges on a one-minute gold chart. The two moving averages feed the detector; the blue line
+    underneath is the trend filter.</p>
+  </div>
+
+  <div class="screen reveal">
+    <img src="images/sideways-market-detector/trend-filtered.webp" width="1280" height="764" loading="lazy"
+         alt="A trending stretch of gold where most of the chart is left unmarked because the trend filter blocks it" />
+    <p class="note">The same detector on a trending stretch. Only the genuine pauses are boxed; the climb itself is
+    left alone.</p>
+  </div>
+</section>
+
+<!-- ============ HOW IT DECIDES ============ -->
+<section>
+  <p class="section-label">How it decides</p>
+  <h2 class="section-title reveal">One test does <em>most of the work</em></h2>
+  <p class="lead reveal">The first version weighed up volatility, Bollinger width, ADX, moving average slope and
+  price drift together. Removing each in turn showed that one test carried nearly all of the result: how well a
+  straight line fits the recent closes. A good straight-line fit is the definition of a trend, and blocking those
+  bars is what keeps boxes off trending price. The rest were adding settings without adding skill, so they ship
+  switched off and the engine reduces to a sentence a trader can check by eye.</p>
+
+  <div class="cards">
+    <div class="card reveal">
+      <h3>Two windows, two jobs</h3>
+      <p>A short window decides the range, so the box appears early. A separate long window vetoes it, so boxes do
+      not stack up in a staircase inside a bigger move. Splitting the two is what buys speed without the mess.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Calibrated to the person using it</h3>
+      <p>Measuring my own hand-drawn boxes changed the design. Nearly half of them drift more than sixty per cent
+      of their own height, so drift is normal oscillation and a poor trend test &mdash; but only three per cent are
+      straight-line moves. The limits follow what I actually draw, not what sounded right.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Built to be read by an EA</h3>
+      <p>A second build draws nothing at all and only publishes values: range state, the box edges, how long it has
+      lasted, and whether the trend filter is blocking. All of its settings are fixed in the code, so an EA reading
+      it cannot be thrown off by a changed input.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTING ============ -->
+<section>
+  <p class="section-label">Testing</p>
+  <h2 class="section-title reveal">Where the numbers <em>said no</em></h2>
+  <p class="lead reveal">I wrote an Expert Advisor with four ways to trade the ranges: fade the edges, trade the
+  break when a range ends, fade a false break, and a momentum system that simply refuses to enter while a range is
+  on. Then I tested all four across two hundred thousand bars and across higher timeframes.</p>
+
+  <div class="cards">
+    <div class="card reveal">
+      <h3>No edge in the entries</h3>
+      <p>With trading costs removed altogether, every variant landed between a profit factor of 0.93 and 1.01 &mdash;
+      a coin flip. The spread was not spoiling a good signal; there was no directional signal underneath it. One
+      higher-timeframe result looked promising until a significance test put it at noise.</p>
+    </div>
+    <div class="card reveal">
+      <h3>A mistake worth catching</h3>
+      <p>An early run showed a large profit. It was using the indicator's final state, which quietly hides ranges
+      that were later discarded &mdash; information that does not exist while trading. Every figure since uses only
+      what was on the chart at that bar.</p>
+    </div>
+    <div class="card reveal">
+      <h3>Real value as a filter</h3>
+      <p>Across a hundred and ninety-nine thousand simulated entries, a momentum trade taken while a range was
+      active won 44.1 per cent of the time against a 48.8 per cent baseline. The detector does identify unhelpful
+      conditions &mdash; it just cannot create an edge where none exists, so the EA ships in filter mode.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOLING ============ -->
+<section>
+  <p class="section-label">Tooling</p>
+  <h2 class="section-title reveal">Research that does not <em>interrupt the desk</em></h2>
+  <p class="lead reveal">Two hundred thousand bars take about a second in the Python harness, so a tuning sweep is
+  tens of thousands of configurations rather than an overnight job. When a run has to happen inside MetaTrader, a
+  launcher starts the Strategy Tester minimised and never lets it take the keyboard, so testing can run while other
+  work carries on. Two details made that work: the terminal ignores its configuration file if the file carries a
+  byte order mark, and per-decision logging has to come off for a full pass or it dominates the run time.</p>
+
+  <div class="tags reveal">
+    <span>MQL5</span><span>MetaTrader 5</span><span>Strategy Tester</span><span>Python</span><span>NumPy</span>
+    <span>Walk-forward testing</span><span>Hand-labelled data</span><span>PowerShell</span>
+  </div>
+</section>
+
+<section>
+  <div class="cta reveal">
+    <div>
+      <h2>Need an indicator or EA built properly?</h2>
+      <p>I build MetaTrader 4 and 5 indicators and Expert Advisors, and I test them until the numbers either hold up or tell me to stop. Send me what you have in mind.</p>
+    </div>
+    <a class="button" href="index.html#contact">Contact me →</a>
+  </div>
+</section>
+
+<footer>
+  <div>Designed &amp; developed by Umair Ahmed · © 2026</div>
+  <div><a href="index.html">umair1611.github.io</a></div>
+  <div><a href="index.html#work">Back to all work ↑</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // People who ask for less motion get the video paused with its controls shown.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+  // Screens: one tab per sheet, as in the workbook. Without JavaScript the screens stay listed one below the other.
+  (function () {
+    const sheet = document.querySelector('.sheet');
+    if (!sheet) return;
+    const panels = Array.from(sheet.querySelectorAll('figure[data-tab]'));
+    const strip = document.createElement('div');
+    strip.className = 'sheet-tabs';
+    strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', 'Workbook tabs');
+    const tabs = panels.map((panel, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = 'tab-' + panel.id;
+      tab.textContent = panel.dataset.tab;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: panels.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = (to + panels.length) % panels.length;
+        select(next);
+        tabs[next].focus();
+      });
+      strip.appendChild(tab);
+      return tab;
+    });
+    function select(i) {
+      tabs.forEach((tab, j) => {
+        tab.setAttribute('aria-selected', String(i === j));
+        tab.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+      const tab = tabs[i];
+      if (tab.offsetLeft < strip.scrollLeft || tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = tab.offsetLeft - 16;
+      }
+    }
+    sheet.insertBefore(strip, panels[0]);
+    sheet.classList.add('js');
+    select(0);
+  })();
+</script>
+</body>
+</html>

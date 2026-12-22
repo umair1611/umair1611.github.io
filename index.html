@@ -1073,6 +1073,29 @@
       </div>
     </a>
 
+    <!-- Project: sideways market detector (full write-up is sideways-market-detector.html) -->
+    <a class="project project-wide reveal" href="sideways-market-detector.html">
+      <div class="project-visual">
+        <video data-autoplay muted loop playsinline preload="none" width="1280" height="700" poster="images/sideways-market-detector/walkthrough-poster.webp" aria-label="Sideways ranges being marked on a one-minute gold chart as price advances">
+          <source src="images/sideways-market-detector/walkthrough.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="project-info">
+        <div class="project-num">PROJECT 006</div>
+        <h3 class="project-title">Sideways Market Detector for MetaTrader 5</h3>
+        <p class="project-desc">An indicator that recognises a flat market while it is happening and marks the range on the chart, with a research harness in Python, tuning against ranges drawn by hand, and an Expert Advisor that uses the result as a trading filter.</p>
+        <ul class="project-points">
+          <li>Five candidate detectors compared on 200,000 one-minute bars, then reduced to the one test that carried the result</li>
+          <li>Tuned against 69 hand-drawn ranges; boxes appear within a few candles and never get rewritten behind you</li>
+          <li>Honest measurement: the entry strategies showed no edge, so the EA ships as a filter instead</li>
+        </ul>
+        <div class="project-tech">
+          <span>MQL5</span><span>MetaTrader 5</span><span>Python</span><span>NumPy</span><span>Strategy Tester</span>
+        </div>
+        <span class="project-link">Read the case study &rarr;</span>
+      </div>
+    </a>
+
   </div>
 
   <div class="earlier-projects reveal">
