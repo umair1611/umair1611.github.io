@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TradingView to MetaTrader 5: Webhook Bridge and Trading EA — Umair Ahmed</title>
+<meta name="description" content="Case study: a Python webhook bridge and an MQL5 Expert Advisor that trade the signals of a private TradingView indicator in MetaTrader 5, with three independent strategies, checked trade by trade against Python reference models. Developed by Umair Ahmed." />
+<meta name="author" content="Umair Ahmed" />
+<link rel="canonical" href="https://umair1611.github.io/tradingview-mt5-bridge.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://umair1611.github.io/tradingview-mt5-bridge.html" />
+<meta property="og:title" content="TradingView to MetaTrader 5 — case study by Umair Ahmed" />
+<meta property="og:description" content="TradingView alerts become MetaTrader 5 trades within seconds: a Python webhook bridge, an EA with three independent strategies, a status panel on the chart, and trading rules written twice and compared." />
+<meta property="og:image" content="https://umair1611.github.io/images/tradingview-mt5-bridge/social.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23d4a574' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --bg-card: #131318;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #ededf0;
+    --text-dim: #8a8a95;
+    --text-mute: #5a5a64;
+    --accent: #d4a574;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(212,165,116,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: 0.86em; color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,12,0.6);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 500; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 13px; font-family: var(--mono); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---------- LAYOUT ---------- */
+  section { padding: 96px 48px; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+    margin-bottom: 40px; max-width: 900px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text-dim); max-width: 860px; }
+  .lead strong { color: var(--text); font-weight: 400; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 150px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(44px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.04em;
+    margin: 28px 0 28px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 48px 0 56px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .meta dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px; }
+  .meta dd { font-size: 15px; color: var(--text); }
+  .screen {
+    border: 1px solid var(--line-strong); background: var(--bg-card);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .screen video, .screen img { display: block; width: 100%; height: auto; }
+  .caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+  /* ---------- CARDS ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .card { background: var(--bg); padding: 32px 28px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .card ul { list-style: none; color: var(--text-dim); font-size: 15px; }
+  .card li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+
+  /* ---------- SCREENS: one tab per screen ---------- */
+  .sheet { display: grid; gap: 48px; }
+  .sheet.js { gap: 0; }
+  .sheet figure { margin: 0; }
+  .sheet figcaption { margin-top: 14px; font-size: 15px; color: var(--text-dim); max-width: 900px; }
+  .sheet-tabs {
+    display: flex; gap: 4px; position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+    margin-bottom: 18px; border-bottom: 1px solid var(--line-strong);
+  }
+  .sheet-tabs button {
+    flex-shrink: 0; padding: 10px 14px; margin-bottom: -1px;
+    background: none; border: 0; border-bottom: 2px solid transparent;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); cursor: pointer;
+  }
+  .sheet-tabs button:hover { color: var(--text); }
+  .sheet-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .sheet-tabs button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .note { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+
+  /* ---------- ARCHITECTURE ---------- */
+  .diagram { border: 1px solid var(--line); background: var(--bg-soft); padding: 24px; overflow-x: auto; overflow-y: hidden; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin-top: 40px; }
+  .flows h3 { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+  .flows p { color: var(--text-dim); font-size: 15px; }
+
+  /* ---------- PATTERNS ---------- */
+  .patterns { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; counter-reset: p; }
+  .patterns li { padding: 18px 0; border-top: 1px solid var(--line); counter-increment: p; }
+  .patterns b { display: block; font-weight: 400; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+  .patterns b::before { content: counter(p, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .patterns span { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- TECH ---------- */
+  .tech { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .tech dt, .tech dd { padding: 18px 0; border-top: 1px solid var(--line); }
+  .tech dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span {
+    font-family: var(--mono); font-size: 11px; padding: 5px 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .highlights { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .highlights li { background: var(--bg); padding: 28px; color: var(--text-dim); font-size: 15px; }
+  .highlights b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+
+  /* ---------- CTA ---------- */
+  .cta { border: 1px solid var(--line-strong); background: var(--bg-card); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; line-height: 1.15; max-width: 720px; }
+  .cta p { color: var(--text-dim); margin-top: 12px; max-width: 720px; }
+  .button {
+    flex-shrink: 0; display: inline-block; padding: 16px 28px; background: var(--accent); color: #111;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-decoration: none; font-weight: 500;
+  }
+  .button:hover { background: #e2b98c; }
+
+  footer {
+    padding: 32px 48px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    .hero { padding-top: 120px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .grid-3, .flows, .patterns, .highlights { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+    .tech dt { border-top: 1px solid var(--line); padding-bottom: 0; }
+    .tech dd { border-top: 0; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">Umair <span>Ahmed.</span></a>
+  <div class="nav-links">
+    <a href="index.html#work">All work</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <a class="back" href="index.html#work">← Selected work</a>
+  <h1>TradingView signals, <em>traded in MT5</em></h1>
+  <p class="lead">A trader follows a private, invite-only TradingView indicator and wanted its signals traded in
+  MetaTrader&nbsp;5, at any broker, without watching the chart. <strong>I developed the whole chain</strong>: a webhook
+  bridge in Python that receives every closed candle, an Expert Advisor in MQL5 that trades it with three independent
+  strategies, a second EA for daily candle levels, the test tools that check the trading rules, and the manuals.</p>
+
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Sole developer: bridge, EAs, tests, manuals</dd></div>
+    <div><dt>Client</dt><dd>A trader with a private TradingView indicator</dd></div>
+    <div><dt>Year</dt><dd>2026</dd></div>
+    <div><dt>Stack</dt><dd>MQL5 · Python · TradingView webhooks · Windows VPS</dd></div>
+  </dl>
+
+  <div class="screen reveal">
+    <video autoplay muted loop playsinline preload="metadata" width="1280" height="800"
+           poster="images/tradingview-mt5-bridge/walkthrough-poster.webp"
+           aria-label="Replay of a backtest on gold: candles arrive, the bridge logs each one, the EA explains its decisions and opens and closes trades; then the EA on its MetaTrader 5 chart">
+      <source src="images/tradingview-mt5-bridge/walkthrough.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="caption">Replay of a backtest, candle by candle, then both EAs on their MetaTrader 5 charts. The demo candles were sent to the bridge by a test script in place of TradingView.</p>
+</section>
+
+<!-- ============ CHALLENGE ============ -->
+<section>
+  <div class="section-label">01 — The challenge</div>
+  <h2 class="section-title reveal">A signal that lives <em>on another platform</em>.</h2>
+  <p class="lead reveal">The indicator runs only on TradingView, and its code is closed. MetaTrader cannot see it, and
+  TradingView cannot trade at the client's brokers. The signals had to cross over within seconds of each candle's close,
+  reach several terminals from one alert, and be judged on TradingView's candle, because every broker's prices differ by a
+  little. A missed message, a restart or a short market break must not leave a trade open that should be closed.</p>
+</section>
+
+<!-- ============ WHAT I BUILT ============ -->
+<section>
+  <div class="section-label">02 — What I built</div>
+  <h2 class="section-title reveal">From the alert <em>to the trade</em>.</h2>
+  <div class="grid-3 reveal">
+    <div class="card">
+      <h3>Webhook bridge</h3>
+      <ul>
+        <li>Receives one JSON message per closed candle from TradingView</li>
+        <li>Shared key, TradingView's four server addresses only, bad messages logged and refused</li>
+        <li>Answers first and writes its log afterwards, so TradingView's 3-second limit is never the bottleneck</li>
+        <li>One file per symbol and timeframe, repeated and older candles skipped</li>
+        <li>Python standard library only: nothing to install besides Python</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Signals to the right chart</h3>
+      <ul>
+        <li>Each EA finds the file of its own symbol and timeframe</li>
+        <li>Understands broker names: USWTI and USOIL.cash, US30 and DJ30, GOLD and XAUUSD+</li>
+        <li>Warns on the chart when prices or timeframe do not match</li>
+        <li>One alert feeds every broker terminal on the computer</li>
+        <li>Broker time zone and pip size worked out automatically</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Three strategies</h3>
+      <ul>
+        <li>Retracement to the signal line, several trades per signal</li>
+        <li>Breakout of a channel with confirmation and its own exit level</li>
+        <li>Limit order at the signal line</li>
+        <li>Each with its own switch, lot size, stop and target</li>
+        <li>Separate magic numbers: none touches another one's trades</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Exits and limits</h3>
+      <ul>
+        <li>Exit on the opposite signal, at a price level or when a candle closes outside the channel</li>
+        <li>Follow-up trades with their own target or trailing stop</li>
+        <li>Buy only, Sell only, one trade at a time, or a maximum per side</li>
+        <li>Trading hours in the client's time zone, also over midnight</li>
+        <li>Equity target and maximum loss that close everything and stop the EA</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>On the chart</h3>
+      <ul>
+        <li>Status panel: one plain sentence per strategy</li>
+        <li>One close button per strategy, position adjustable</li>
+        <li>Alerts for a missing feed, a wrong symbol or a stop</li>
+        <li>Log with the reason for every entry, skip and exit</li>
+        <li>Audit file with one row per candle</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Second EA, setup and guides</h3>
+      <ul>
+        <li>Separate EA for the high and low of one daily candle or typed prices</li>
+        <li>Entry and exit by touch or by candle close, a limit of trades per day and side</li>
+        <li>Works at home through ngrok or on a VPS on port 80, with a setup file for the firewall</li>
+        <li>User manuals and a VPS guide in Word, with pictures</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENS ============ -->
+<section>
+  <div class="section-label">03 — Screens</div>
+  <h2 class="section-title reveal">How it looks, <em>step by step</em>.</h2>
+  <div class="sheet reveal">
+    <figure id="screen-flow" data-tab="signal to trade">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/flow.webp" width="1280" height="800" loading="lazy" alt="Candles with the demo channel on the left; on the right the bridge's console and the EA's log for the same candles"></div>
+      <figcaption>One candle's way: TradingView sends it, the bridge stores it, the EA decides. The bridge and EA lines are the output of this run, only shortened.</figcaption>
+    </figure>
+    <figure id="screen-mt5-chart" data-tab="MT5 chart">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/mt5-chart.webp" width="1280" height="800" loading="lazy" alt="MetaTrader 5 chart with the EA's status panel at the top left and one close button per strategy at the bottom"></div>
+      <figcaption>The EA on its MT5 chart. The panel says what each strategy is waiting for, in words; one button per strategy closes its trades. Trades of the backtest are drawn on the chart.</figcaption>
+    </figure>
+    <figure id="screen-strategy-1" data-tab="strategy 1">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/strategy-1.webp" width="1280" height="800" loading="lazy" alt="Chart of a retracement trade: arrow, touch of the signal line, entry at the close of the touching candle and exit"></div>
+      <figcaption>Strategy 1 waits after an arrow until the price comes back to the signal line. The same arrow can give a second and third trade, each only after the one before has closed.</figcaption>
+    </figure>
+    <figure id="screen-strategy-2" data-tab="strategy 2">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/strategy-2.webp" width="1280" height="800" loading="lazy" alt="Chart of a channel breakout trade: setup candle, confirming close and exit level"></div>
+      <figcaption>Strategy 2 trades the first candle completely outside the channel, but only when a later candle confirms it. A close beyond the other end cancels the setup.</figcaption>
+    </figure>
+    <figure id="screen-strategy-3" data-tab="strategy 3">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/strategy-3.webp" width="1280" height="800" loading="lazy" alt="Chart of a limit order at the signal line that fills later and closes at the opposite arrow"></div>
+      <figcaption>Strategy 3 leaves a limit order at the signal line of the arrow candle. The opposite arrow closes the trade or deletes the order.</figcaption>
+    </figure>
+    <figure id="screen-bridge" data-tab="bridge">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/bridge.webp" width="1280" height="800" loading="lazy" alt="Console window of the bridge listing received candles and one rejected request with a wrong key"></div>
+      <figcaption>The bridge's log, redrawn for easier reading: every candle with its file, close and signal, and at the end a test request with a wrong key, turned away.</figcaption>
+    </figure>
+    <figure id="screen-checks" data-tab="checks">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/checks.webp" width="1280" height="800" loading="lazy" alt="Terminal output of the Python checks: entries, exits and orders of the EA compared with the reference, all matching"></div>
+      <figcaption>The entry and exit rules are written a second time in Python and compared with the EA's trade journal, trade by trade. A difference shows up as a line, not as a surprise in the account.</figcaption>
+    </figure>
+    <figure id="screen-candle-levels" data-tab="candle levels EA">
+      <div class="screen"><img src="images/tradingview-mt5-bridge/candle-levels.webp" width="1280" height="800" loading="lazy" alt="MetaTrader 5 chart with the high and low line of one daily candle and the trades at these lines"></div>
+      <figcaption>The second EA needs no TradingView: it draws the high and low of one candle a day, or two typed prices, and trades the price coming back to a line it broke.</figcaption>
+    </figure>
+  </div>
+  <p class="note">All pictures and the video come from the real bridge and EA running on demo signals: a plain ATR trend channel on gold, made for this page and sent by a test script. The client's indicator, its values and the trading results are not shown.</p>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section>
+  <div class="section-label">04 — Architecture</div>
+  <h2 class="section-title reveal">One alert, <em>any number of brokers</em>.</h2>
+  <div class="diagram reveal">
+    <svg viewBox="0 0 1000 400" role="img" aria-label="Architecture: a TradingView alert posts each closed candle as JSON to the Python bridge, through ngrok on a home PC or directly to port 80 of a VPS; the bridge checks it and appends it to a CSV file in the folder shared by all MetaTrader 5 terminals; the EA on every chart reads its own file and trades at its broker.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d4a574"/></marker>
+      </defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#8a8a95">
+        <text x="16" y="56" fill="#d4a574" letter-spacing="1.5">TRADINGVIEW</text>
+        <rect x="16" y="80" width="210" height="96" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="32" y="110" fill="#ededf0" font-size="14">Chart + indicator</text>
+        <text x="32" y="134">alert once per bar close</text>
+        <text x="32" y="154">one per symbol and TF</text>
+        <rect x="16" y="216" width="210" height="64" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 3"/>
+        <text x="32" y="242" fill="#ededf0" font-size="13">Home PC</text>
+        <text x="32" y="264">through an ngrok tunnel</text>
+        <line x1="121" y1="180" x2="121" y2="212" stroke="#d4a574" stroke-width="1.5"/>
+
+        <rect x="300" y="30" width="684" height="350" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="316" y="56" fill="#d4a574" letter-spacing="1.5">ONE WINDOWS PC OR VPS</text>
+        <rect x="324" y="80" width="236" height="200" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="340" y="110" fill="#ededf0" font-size="14">Webhook bridge</text>
+        <text x="340" y="136">Python · threaded</text>
+        <text x="340" y="160">key · sender address</text>
+        <text x="340" y="184">valid JSON · newer candle?</text>
+        <text x="340" y="208">append one row</text>
+        <text x="340" y="232">reply in milliseconds</text>
+        <text x="340" y="256">then write the log</text>
+        <path d="M230 128 C 270 128, 270 128, 320 128" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="238" y="104" font-size="11">VPS:</text>
+        <text x="238" y="118" font-size="11">port 80</text>
+        <path d="M230 248 C 270 248, 270 200, 320 200" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+
+        <rect x="620" y="140" width="130" height="80" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="634" y="168" fill="#ededf0" font-size="13">Shared folder</text>
+        <text x="634" y="190">XAUUSD_5.csv</text>
+        <text x="634" y="208">US30_3.csv</text>
+        <line x1="564" y1="180" x2="616" y2="180" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+
+        <rect x="800" y="80" width="168" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="814" y="110" fill="#ededf0" font-size="14">MT5 · broker A</text>
+        <text x="814" y="134">EA · 3 strategies</text>
+        <rect x="800" y="176" width="168" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="814" y="206" fill="#ededf0" font-size="14">MT5 · broker B</text>
+        <text x="814" y="230">same feed</text>
+        <rect x="800" y="272" width="168" height="60" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 3"/>
+        <text x="814" y="306" fill="#ededf0" font-size="13">+ more terminals</text>
+        <path d="M754 170 C 780 170, 770 118, 796 118" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M754 184 C 776 184, 776 214, 796 214" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M754 198 C 780 198, 770 302, 796 302" fill="none" stroke="#d4a574" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="324" y="322" fill="#5a5a64">Each EA reads only its own file: twice a second, on every price.</text>
+        <text x="324" y="346" fill="#5a5a64">Signals come from TradingView's candle; only the fill is the broker's.</text>
+      </g>
+    </svg>
+  </div>
+  <div class="flows">
+    <div class="reveal">
+      <h3>TradingView → bridge</h3>
+      <p>At every candle close the alert posts the candle, the indicator's lines and its arrows as JSON. The bridge checks
+      the key and the sender, rejects anything that is not a complete candle, and adds one row to the file of that symbol
+      and timeframe.</p>
+    </div>
+    <div class="reveal">
+      <h3>Bridge → EA</h3>
+      <p>All MetaTrader terminals on the computer share one data folder. The EA picks the file of its own chart, reads only
+      the new rows and hands each closed candle to the three strategies in the same order as in a backtest.</p>
+    </div>
+    <div class="reveal">
+      <h3>Candle → trade</h3>
+      <p>Exits come first, then entries, so a new trade is never closed by the candle that opened it. The time filter, the
+      limits per side and the age of the data are checked last, and whatever stops a trade is written to the log.</p>
+    </div>
+    <div class="reveal">
+      <h3>Live and backtest, the same code</h3>
+      <p>The Strategy Tester reads the same files. A candle becomes visible only once it has closed on the broker's clock,
+      so a backtest follows the same steps as the live chart.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PATTERNS ============ -->
+<section>
+  <div class="section-label">05 — Design</div>
+  <h2 class="section-title reveal">Patterns and techniques <em>behind it</em>.</h2>
+  <ol class="patterns reveal">
+    <li><b>One source of truth for signals</b><span>Touches, closes and breakouts are judged on the TradingView candle, never on the broker's own candle, so the trades match the chart the client looks at on every broker.</span></li>
+    <li><b>Files as the message bus</b><span>The bridge appends to a CSV file in the folder all MetaTrader terminals share. Any number of terminals read it, and none can block another.</span></li>
+    <li><b>Independent strategies</b><span>Three classes with their own state and magic number. Each one's trade journal was identical alone and together with the others.</span></li>
+    <li><b>Replay without trading</b><span>After a start the EA walks through the stored candles to know the current situation, but opens nothing for them.</span></li>
+    <li><b>State that survives a restart</b><span>Exit levels, the current retracement and a stop by the loss limit are kept in the terminal; trades already made are counted from the account history.</span></li>
+    <li><b>Late data is not traded</b><span>A candle that arrives more than two minutes after its close updates the state, but never opens a trade at a price that has moved on.</span></li>
+    <li><b>Closes are tried until they work</b><span>A close the broker refuses, for example in a daily break, is repeated on every new price instead of waiting for the next signal.</span></li>
+    <li><b>Reply first, log later</b><span>The bridge answers TradingView before it writes to its window, on another thread. A click into a Windows console used to pause the program and lose candles.</span></li>
+    <li><b>Forwarded addresses are not trusted</b><span>On a public server the bridge checks the real connection address; the forwarding header counts only when it comes from the tunnel on the same machine.</span></li>
+    <li><b>No look into the future</b><span>In a backtest a candle is released only after it has closed on the broker's clock. The EA finds the broker's time zone by comparing prices.</span></li>
+    <li><b>Written twice, compared</b><span>The rules exist a second time in Python. Entries, exits and limit prices of every test are matched one by one.</span></li>
+    <li><b>Settings in plain words</b><span>Every input has a readable name, and the log uses the same names, so the manual, the EA and the log speak one language.</span></li>
+  </ol>
+</section>
+
+<!-- ============ TECHNOLOGY ============ -->
+<section>
+  <div class="section-label">06 — Technology</div>
+  <h2 class="section-title reveal">The <em>stack</em>.</h2>
+  <dl class="tech reveal">
+    <dt>Trading</dt><dd class="tags"><span>MQL5</span><span>MetaTrader 5</span><span>CTrade</span><span>CCanvas panel</span><span>Strategy Tester</span><span>Limit orders</span><span>Global variables</span></dd>
+    <dt>Bridge</dt><dd class="tags"><span>Python 3</span><span>http.server (threaded)</span><span>JSON</span><span>CSV</span><span>Webhooks</span><span>Shared key &amp; IP filter</span></dd>
+    <dt>TradingView</dt><dd class="tags"><span>Alerts</span><span>Webhook URL</span><span>Plot placeholders</span><span>Once per bar close</span></dd>
+    <dt>Hosting</dt><dd class="tags"><span>Windows VPS</span><span>Windows Firewall</span><span>ngrok</span><span>Batch setup file</span></dd>
+    <dt>Testing</dt><dd class="tags"><span>Python reference models</span><span>Headless backtests</span><span>Webhook simulator</span><span>Trade journal comparison</span></dd>
+    <dt>Documentation</dt><dd class="tags"><span>User manuals (.docx)</span><span>VPS guide</span><span>docx (Node.js)</span><span>Matplotlib figures</span></dd>
+  </dl>
+</section>
+
+<!-- ============ HIGHLIGHTS ============ -->
+<section>
+  <div class="section-label">07 — Results</div>
+  <h2 class="section-title reveal">Rules you can <em>check</em>.</h2>
+  <ul class="highlights reveal">
+    <li><b>Every tested entry matched</b>Across the final tests on almost four weeks of gold candles, every entry, level exit and limit price of the EA was the same as in the independent Python version of the rules.</li>
+    <li><b>Replies in under a tenth of a second</b>Also when three symbols close their candle at the same moment. TradingView gives a webhook three seconds.</li>
+    <li><b>One alert, several accounts</b>Every terminal on the computer reads the same feed, on gold, Bitcoin, indices or oil, whatever the broker calls the symbol.</li>
+    <li><b>Explains itself</b>The panel says what each strategy waits for, and the log gives the reason for each trade it takes or leaves. Trading carries risk, and no EA can promise a profit.</li>
+  </ul>
+</section>
+
+<!-- ============ CTA ============ -->
+<section>
+  <div class="cta reveal">
+    <div>
+      <h2>Signals on TradingView, account on MetaTrader?</h2>
+      <p>Your own indicator or strategy, one broker or several, at home or on a VPS: I can show you this system on demo
+      signals and tell you how I would connect yours.</p>
+    </div>
+    <a class="button" href="index.html#contact">Contact me →</a>
+  </div>
+</section>
+
+<footer>
+  <div>Designed &amp; developed by Umair Ahmed · © 2026</div>
+  <div><a href="index.html">umair1611.github.io</a></div>
+  <div><a href="index.html#work">Back to all work ↑</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // People who ask for less motion get the video paused with its controls shown.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+  // Screens: one tab per screen. Without JavaScript the screens stay listed one below the other.
+  (function () {
+    const sheet = document.querySelector('.sheet');
+    if (!sheet) return;
+    const panels = Array.from(sheet.querySelectorAll('figure[data-tab]'));
+    const strip = document.createElement('div');
+    strip.className = 'sheet-tabs';
+    strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', 'Screens');
+    const tabs = panels.map((panel, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = 'tab-' + panel.id;
+      tab.textContent = panel.dataset.tab;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: panels.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = (to + panels.length) % panels.length;
+        select(next);
+        tabs[next].focus();
+      });
+      strip.appendChild(tab);
+      return tab;
+    });
+    function select(i) {
+      tabs.forEach((tab, j) => {
+        tab.setAttribute('aria-selected', String(i === j));
+        tab.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+      const tab = tabs[i];
+      if (tab.offsetLeft < strip.scrollLeft || tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = tab.offsetLeft - 16;
+      }
+    }
+    sheet.insertBefore(strip, panels[0]);
+    sheet.classList.add('js');
+    select(0);
+  })();
+</script>
+</body>
+</html>

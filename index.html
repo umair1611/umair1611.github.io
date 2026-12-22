@@ -960,7 +960,7 @@
 <!-- ============ PROJECTS ============ -->
 <section id="work">
   <div class="section-label">03 — Selected Work</div>
-  <h2 class="section-title">Fourteen projects, <em>from trading bots to legal AI</em>.</h2>
+  <h2 class="section-title">Seventeen projects, <em>from trading bots to legal AI</em>.</h2>
 
   <div class="projects-grid">
 
@@ -1031,7 +1031,30 @@
       </div>
     </a>
 
-    <!-- Project 4: Commercial cleaning website (the full write-up is commercial-cleaning-website.html) -->
+    <!-- Project 4: TradingView to MT5 (the full write-up is tradingview-mt5-bridge.html) -->
+    <a class="project project-wide reveal" href="tradingview-mt5-bridge.html">
+      <div class="project-visual">
+        <video data-autoplay muted loop playsinline preload="none" width="1280" height="800" poster="images/tradingview-mt5-bridge/walkthrough-poster.webp" aria-label="Replay on demo signals: candles arrive from TradingView, the bridge stores them and the EA opens and closes trades">
+          <source src="images/tradingview-mt5-bridge/walkthrough.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="project-info">
+        <div class="project-num">PROJECT 004</div>
+        <h3 class="project-title">TradingView Signals Traded in MetaTrader 5</h3>
+        <p class="project-desc">Developed by me end to end: a webhook bridge in Python receives every closed candle of a private TradingView indicator, and an EA trades it in MetaTrader 5 at any number of brokers, with three independent strategies and a panel that says what each one is waiting for.</p>
+        <ul class="project-points">
+          <li>One TradingView alert feeds every MT5 terminal on the PC or VPS, whatever each broker calls the symbol</li>
+          <li>Rules written twice, in MQL5 and in Python, and compared trade by trade</li>
+          <li>Survives restarts, late data and refused closes; trading hours, equity target and loss limit built in</li>
+        </ul>
+        <div class="project-tech">
+          <span>MQL5</span><span>MetaTrader 5</span><span>Python</span><span>TradingView webhooks</span><span>Windows VPS</span><span>Strategy Tester</span>
+        </div>
+        <span class="project-link">Read the case study →</span>
+      </div>
+    </a>
+
+    <!-- Project 5: Commercial cleaning website (the full write-up is commercial-cleaning-website.html) -->
     <a class="project project-wide reveal" href="commercial-cleaning-website.html">
       <div class="project-visual">
         <video data-autoplay muted loop playsinline preload="none" width="1280" height="800" poster="images/commercial-cleaning-website/walkthrough-poster.webp" aria-label="Walkthrough of the five pages of the cleaning company website">
@@ -1039,7 +1062,7 @@
         </video>
       </div>
       <div class="project-info">
-        <div class="project-num">PROJECT 004</div>
+        <div class="project-num">PROJECT 005</div>
         <h3 class="project-title">Commercial Cleaning Website in WordPress</h3>
         <p class="project-desc">Developed by me end to end: a five-page WordPress site for a commercial cleaning and facilities services company, built so their own staff can edit every heading, paragraph and list straight from the dashboard &mdash; no HTML to touch and no page builder licence.</p>
         <ul class="project-points">
@@ -1054,10 +1077,10 @@
       </div>
     </a>
 
-    <!-- Project 5: Gold Scalping EA for MetaTrader 5 -->
+    <!-- Project 6: Gold Scalping EA for MetaTrader 5 -->
     <a class="project project-wide project-text reveal" href="#contact">
       <div class="project-info">
-        <div class="project-num">PROJECT 005</div>
+        <div class="project-num">PROJECT 006</div>
         <h3 class="project-title">Gold Scalping EA for MetaTrader 5</h3>
         <p class="project-desc">An Expert Advisor that trades gold (XAUUSD) on the 1-minute chart. Its own indicator reads the market structure and marks every signal on the chart. The EA opens each trade with a stop and a target, sizes it by the risk you set, and can stop for the day at your loss or profit limit. Trading carries risk, and no EA can promise a profit.</p>
         <ul class="project-points">
@@ -1081,7 +1104,7 @@
         </video>
       </div>
       <div class="project-info">
-        <div class="project-num">PROJECT 006</div>
+        <div class="project-num">PROJECT 007</div>
         <h3 class="project-title">Sideways Market Detector for MetaTrader 5</h3>
         <p class="project-desc">An indicator that recognises a flat market while it is happening and marks the range on the chart, with a research harness in Python, tuning against ranges drawn by hand, and an Expert Advisor that uses the result as a trading filter.</p>
         <ul class="project-points">

@@ -42,6 +42,12 @@ Designed and developed by me: read-only Expert Advisors for MetaTrader 4 and 5 s
 
 Screens, architecture and the full stack: [umair1611.github.io/mt-account-monitoring.html](https://umair1611.github.io/mt-account-monitoring.html)
 
+## Recent project: TradingView Signals Traded in MetaTrader 5
+
+Developed by me end to end: a webhook bridge in Python that receives every closed candle of a private TradingView indicator, and an Expert Advisor that trades it in MetaTrader 5 at any number of brokers from one alert. Three independent strategies (retracement, channel breakout, limit order), exits by level or channel, trading hours, equity target and loss limit, a status panel and close buttons on the chart. The rules are written a second time in Python and compared with the EA's trades one by one. Runs at home through ngrok or on a Windows VPS. Built with MQL5 and Python.
+
+Screens, architecture and the full stack: [umair1611.github.io/tradingview-mt5-bridge.html](https://umair1611.github.io/tradingview-mt5-bridge.html)
+
 ## Recent project: Commercial Cleaning Website in WordPress
 
 Developed by me: a five-page WordPress site for a commercial cleaning and facilities services company, built so their own staff can edit every heading, paragraph and list from the dashboard without touching HTML or paying for a page builder. It matches its approved layout to 0.01% of pixels, saves every enquiry in the dashboard before the notification email is sent, redirects eleven addresses from the previous site, and ships as a single file that imports onto the client's hosting in one step. Built with WordPress, PHP, Gutenberg blocks, CSS and JavaScript.
