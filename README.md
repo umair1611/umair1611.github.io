@@ -54,6 +54,16 @@ Developed by me: a five-page WordPress site for a commercial cleaning and facili
 
 Screens, walkthrough and the full stack: [umair1611.github.io/commercial-cleaning-website.html](https://umair1611.github.io/commercial-cleaning-website.html)
 
+## Recent project: PSX Trading Toolkit for the Pakistan Stock Exchange
+
+My own research project, designed and developed end to end: Python tools that read the official daily price file of the Pakistan Stock Exchange, check any listed company, scan the market, apply tested trading rules and write the next day's orders into an Excel report. The backtest engine covers twelve years with broker charges, slippage, daily price limits, settlement delay, dividend tax and capital gains tax. Every company is also a custom symbol in MetaTrader 5, where two Expert Advisors repeat the tests on their own. It never logs in to a broker and never places a real order. Built with Python, pandas, NumPy, Excel and MQL5.
+
+[![Walkthrough: evening signals, Excel report, company check, one finished trade and twelve years of results](images/psx-trading-toolkit/walkthrough.gif)](https://umair1611.github.io/psx-trading-toolkit.html)
+
+Screens, interactive charts, test results and the full stack: [umair1611.github.io/psx-trading-toolkit.html](https://umair1611.github.io/psx-trading-toolkit.html)
+
+This is a personal research project, not investment advice. Backtests describe the past; they are no promise for the future.
+
 ## Contact
 
 Feel free to contact me for any fruitful conversation.

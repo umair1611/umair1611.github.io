@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PSX Trading Toolkit for the Pakistan Stock Exchange — Umair Ahmed</title>
+<meta name="description" content="Case study: Python tools and MetaTrader 5 programs for the Pakistan Stock Exchange. Daily signals, company checks, a market scanner and backtests with real costs and taxes. Researched, designed and developed by Umair Ahmed." />
+<meta name="author" content="Umair Ahmed" />
+<link rel="canonical" href="https://umair1611.github.io/psx-trading-toolkit.html" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://umair1611.github.io/psx-trading-toolkit.html" />
+<meta property="og:title" content="PSX Trading Toolkit for the Pakistan Stock Exchange — case study by Umair Ahmed" />
+<meta property="og:description" content="Daily signals, company checks and tested trading rules for Pakistani shares: official exchange data, real costs and taxes, Excel reports and an independent check in MetaTrader 5." />
+<meta property="og:image" content="https://umair1611.github.io/images/psx-trading-toolkit/social.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23d4a574' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-soft: #111114;
+    --bg-card: #131318;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #ededf0;
+    --text-dim: #8a8a95;
+    --text-mute: #5a5a64;
+    --accent: #d4a574;
+    --serif: 'Fraunces', serif;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; right: -10%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(212,165,116,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: 0.86em; color: var(--accent); }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,12,0.6);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: var(--serif); font-weight: 500; font-size: 18px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+  .logo span { color: var(--accent); font-style: italic; }
+  .nav-links { display: flex; gap: 36px; }
+  .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 13px; font-family: var(--mono); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ---------- LAYOUT ---------- */
+  section { padding: 96px 48px; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::before { content: ''; width: 32px; height: 1px; background: var(--accent); }
+  .section-title {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(32px, 4.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em;
+    margin-bottom: 40px; max-width: 900px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); font-weight: 300; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text-dim); max-width: 860px; }
+  .lead strong { color: var(--text); font-weight: 400; }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 150px; }
+  .back { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--text-dim); text-decoration: none; }
+  .back:hover { color: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(44px, 7vw, 104px); line-height: 0.98; letter-spacing: -0.04em;
+    margin: 28px 0 28px;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    margin: 48px 0 56px; padding-top: 20px; border-top: 1px solid var(--line);
+  }
+  .meta dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 6px; }
+  .meta dd { font-size: 15px; color: var(--text); }
+  .screen {
+    border: 1px solid var(--line-strong); background: var(--bg-card);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.55);
+  }
+  .screen video, .screen img { display: block; width: 100%; height: auto; }
+  .caption { margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); letter-spacing: 0.04em; }
+
+  /* ---------- CARDS ---------- */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .card { background: var(--bg); padding: 32px 28px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .card ul { list-style: none; color: var(--text-dim); font-size: 15px; }
+  .card li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .card li:first-child { border-top: 0; }
+
+  /* ---------- SCREENS: one tab per sheet, like the workbook ---------- */
+  .sheet { display: grid; gap: 48px; }
+  .sheet.js { gap: 0; }
+  .sheet figure { margin: 0; }
+  .sheet figcaption { margin-top: 14px; font-size: 15px; color: var(--text-dim); max-width: 900px; }
+  .sheet-tabs {
+    display: flex; gap: 4px; position: relative; overflow-x: auto; scrollbar-width: thin;
+    margin-bottom: 18px; border-bottom: 1px solid var(--line-strong);
+  }
+  .sheet-tabs button {
+    flex-shrink: 0; padding: 10px 14px; margin-bottom: -1px;
+    background: none; border: 0; border-bottom: 2px solid transparent;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; color: var(--text-dim); cursor: pointer;
+  }
+  .sheet-tabs button:hover { color: var(--text); }
+  .sheet-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .sheet-tabs button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .note { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--text-mute); }
+
+  /* ---------- ARCHITECTURE ---------- */
+  .diagram { border: 1px solid var(--line); background: var(--bg-soft); padding: 24px; overflow-x: auto; }
+  .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  .flows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; margin-top: 40px; }
+  .flows h3 { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+  .flows p { color: var(--text-dim); font-size: 15px; }
+
+  /* ---------- PATTERNS ---------- */
+  .patterns { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; counter-reset: p; }
+  .patterns li { padding: 18px 0; border-top: 1px solid var(--line); counter-increment: p; }
+  .patterns b { display: block; font-weight: 400; color: var(--text); font-size: 16px; margin-bottom: 4px; }
+  .patterns b::before { content: counter(p, decimal-leading-zero) '  '; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .patterns span { color: var(--text-dim); font-size: 14.5px; }
+
+  /* ---------- TECH ---------- */
+  .tech { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .tech dt, .tech dd { padding: 18px 0; border-top: 1px solid var(--line); }
+  .tech dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); padding-top: 22px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags span {
+    font-family: var(--mono); font-size: 11px; padding: 5px 11px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text-dim); letter-spacing: 0.04em;
+  }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .highlights { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .highlights li { background: var(--bg); padding: 28px; color: var(--text-dim); font-size: 15px; }
+  .highlights b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--text); margin-bottom: 8px; letter-spacing: -0.01em; }
+
+  /* ---------- CTA ---------- */
+  .cta { border: 1px solid var(--line-strong); background: var(--bg-card); padding: 56px; display: flex; justify-content: space-between; align-items: center; gap: 40px; }
+  .cta h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.02em; line-height: 1.15; max-width: 720px; }
+  .cta p { color: var(--text-dim); margin-top: 12px; max-width: 720px; }
+  .button {
+    flex-shrink: 0; display: inline-block; padding: 16px 28px; background: var(--accent); color: #111;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-decoration: none; font-weight: 500;
+  }
+  .button:hover { background: #e2b98c; }
+
+  footer {
+    padding: 32px 48px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer a { color: inherit; text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---------- CHARTS AND TABLES ---------- */
+  .flows-first { margin-top: 0; }
+  .chart { margin: 56px 0 0; border: 1px solid var(--line); background: var(--bg-card); padding: 26px 28px 18px; }
+  .chart figcaption { margin-bottom: 18px; }
+  .chart figcaption b { display: block; font-weight: 400; font-size: 18px; color: var(--text); }
+  .chart figcaption span { display: block; font-size: 14.5px; color: var(--text-dim); margin-top: 2px; }
+  .chart .plot { position: relative; outline: none; }
+  .chart .plot:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
+  .chart .plot svg { display: block; width: 100%; font-family: var(--sans); touch-action: pan-y; }
+  .chart noscript img { display: block; width: 100%; height: auto; }
+  .chart .note { margin-top: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; color: #c4c4cc; margin-bottom: 10px; }
+  .legend i { display: inline-block; width: 18px; height: 2px; margin-right: 8px; vertical-align: middle; }
+  .tip {
+    position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.12s;
+    min-width: 150px; background: #1c1c22; border: 1px solid var(--line-strong); padding: 10px 13px; font-size: 13px; line-height: 1.5;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.5); white-space: nowrap;
+  }
+  .tip.on { opacity: 1; }
+  .tip div { display: flex; align-items: center; gap: 9px; color: var(--text-dim); }
+  .tip div:first-child { color: var(--text); margin-bottom: 4px; }
+  .tip b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tip i { width: 14px; height: 2px; flex: none; }
+  .table-wrap { overflow-x: auto; margin-top: 40px; }
+  .table-wrap:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
+  .results { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15.5px; }
+  .results th, .results td { padding: 14px 16px 14px 0; border-top: 1px solid var(--line); text-align: right; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .results th:first-child { text-align: left; }
+  .results thead th { border-top: 0; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.04em; color: #8a8a95; font-weight: 400; vertical-align: bottom; }
+  .results tbody th { font-weight: 400; color: var(--text); }
+  .results tbody td { color: #c9c9d1; }
+  .results tr.ref th, .results tr.ref td { color: var(--text-dim); }
+  .results tbody tr:last-child th, .results tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+  .results.small { min-width: 460px; font-size: 14.5px; }
+  .results.small th, .results.small td { padding-top: 8px; padding-bottom: 8px; }
+  .more { margin-top: 28px; }
+  .more summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.02em; }
+  .more .table-wrap { margin-top: 18px; max-width: 760px; }
+  .sub { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -0.02em; margin: 72px 0 28px; }
+  .note, .caption { color: #8a8a95; line-height: 1.7; }
+  @media (max-width: 900px) { .chart { padding: 20px 16px 12px; } }
+  @media (max-width: 600px) {
+    .results { font-size: 14.5px; min-width: 560px; }
+    .results.small { min-width: 0; font-size: 13.5px; }
+    .results.small th, .results.small td { padding-right: 6px; }
+    .results.small thead th { font-size: 10px; letter-spacing: 0; }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 14px 24px; }
+    .nav-links { gap: 18px; }
+    section { padding: 72px 24px; }
+    .hero { padding-top: 120px; }
+    .meta { grid-template-columns: 1fr 1fr; }
+    .grid-3, .flows, .patterns, .highlights { grid-template-columns: 1fr; }
+    .tech { grid-template-columns: 1fr; }
+    .tech dt { border-top: 1px solid var(--line); padding-bottom: 0; }
+    .tech dd { border-top: 0; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+    footer { flex-direction: column; gap: 12px; padding: 24px; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="index.html">Umair <span>Ahmed.</span></a>
+  <div class="nav-links">
+    <a href="index.html#work">All work</a>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <a class="back" href="index.html#work">← Selected work</a>
+  <h1>PSX Trading Toolkit <em>for the Pakistan Stock Exchange</em></h1>
+  <p class="lead">The Pakistan Stock Exchange publishes one raw price file every evening. <strong>I researched, designed
+  and developed a complete toolkit around it</strong>: Python programs that turn the files into clean price histories,
+  check any listed company, run tested trading rules and write the next day's orders into an Excel report, and
+  MetaTrader&nbsp;5 programs that repeat the tests independently. It never logs in to a broker and never places a
+  real order. The decision and every trade stay with the person using it.</p>
+
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Sole developer — research, Python tools, MetaTrader&nbsp;5 programs and guides</dd></div>
+    <div><dt>Project</dt><dd>Own research project on Pakistani shares</dd></div>
+    <div><dt>Year</dt><dd>2026 · in use</dd></div>
+    <div><dt>Stack</dt><dd>Python · pandas · NumPy · Excel · MQL5 · MetaTrader&nbsp;5</dd></div>
+  </dl>
+
+  <div class="screen reveal">
+    <video autoplay muted loop playsinline preload="metadata" width="1280" height="800"
+           poster="images/psx-trading-toolkit/walkthrough-poster.webp"
+           aria-label="Walkthrough of the toolkit: the evening signals appear, the Excel report with the buy list and the ranking, a company check, one finished trade, the test of 20 popular patterns, twelve years of results and the MetaTrader 5 report">
+      <source src="images/psx-trading-toolkit/walkthrough.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="caption">34-second walkthrough: evening signals → Excel report → company check → one finished trade → 20 popular patterns → twelve years of results → the same rules in MetaTrader 5. Real output for a past trading day with a sample account.</p>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section>
+  <div class="section-label">01 — The problem</div>
+  <h2 class="section-title reveal">One raw file a day, <em>and many ways to fool yourself</em>.</h2>
+  <p class="lead reveal">In the raw files a dividend or a bonus share looks like a crash. A share can lock at its daily
+  price limit, where nobody can buy it any more, or nobody can sell it. Broker charges, two taxes and the settlement
+  delay eat up small gains. And the MetaTrader terminals I test in have no Pakistani shares at all. A trading rule that
+  ignores any of this looks good on paper and loses money in practice. I wanted rules that had been tested against all
+  of it, and a tool that says every evening, in plain words, what they want for the next day.</p>
+</section>
+
+<!-- ============ WHAT I BUILT ============ -->
+<section>
+  <div class="section-label">02 — What I built</div>
+  <h2 class="section-title reveal">From the raw file <em>to tomorrow's orders</em>.</h2>
+  <div class="grid-3 reveal">
+    <div class="card">
+      <h3>Daily signals</h3>
+      <ul>
+        <li>Fetches the price file of the day by itself</li>
+        <li>Buy list with limit prices and the number of shares that fits the account</li>
+        <li>Follows open trades: sell orders, second purchase, last day, emergency stop</li>
+        <li>Quarterly review of the long-term shares</li>
+        <li>Short summary on screen, full report in Excel</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Company check</h3>
+      <ul>
+        <li>One listed company, or several side by side</li>
+        <li>Nine checks on liquidity, profits, price, dividend and trend</li>
+        <li>Red flags such as losses, days at the price limit, rights issues and share pledges</li>
+        <li>Price and earnings charts, margins, payouts and sector peers</li>
+        <li>Every result comes with the reason behind it</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Market scanner</h3>
+      <ul>
+        <li>The 100 shares of the main index, or the whole exchange</li>
+        <li>Entry, stop, target and position size from the risk per trade</li>
+        <li>Company figures and a market filter decide what gets through</li>
+        <li>Settings in a text file with readable names</li>
+        <li>Optional message to Telegram</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Backtest engine</h3>
+      <ul>
+        <li>Broker charges, slippage, settlement delay, dividend tax and capital gains tax</li>
+        <li>The daily price limits of each year</li>
+        <li>Prices corrected for dividends, bonus shares and splits</li>
+        <li>Several strategies in one account, sharing the same cash</li>
+        <li>Random versions of a strategy as a test of luck</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>MetaTrader 5 programs</h3>
+      <ul>
+        <li>An import script that builds a custom symbol for each of 286 companies</li>
+        <li>A market symbol made from the average liquid share</li>
+        <li>Two Expert Advisors with the same rules, written a second time in MQL5</li>
+        <li>Charges, dividends and settlement included</li>
+        <li>Tested in the Strategy Tester from 2015 to 2026</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Guides and workbook</h3>
+      <ul>
+        <li>Beginner guide from opening an account to the first trade</li>
+        <li>Strategy guides with rules, daily routine and test results</li>
+        <li>Excel workbook with fee calculator, position sizer, trade journal and checklist</li>
+        <li>One double-click per task, no command line</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENS ============ -->
+<section>
+  <div class="section-label">03 — Screens</div>
+  <h2 class="section-title reveal">What it says <em>after the close</em>.</h2>
+  <div class="sheet reveal">
+    <figure id="sheet-daily-signals" data-tab="daily signals">
+      <div class="screen"><img src="images/psx-trading-toolkit/daily-signals.webp" width="1600" height="1000" loading="lazy" alt="Console window with the signals of 9 March 2026: the market fell 8.2% in a day, a list of shares to buy with limit prices and number of shares, and the next order for every open trade"></div>
+      <figcaption>The summary of a stormy evening, 9 March 2026: the average liquid share had lost 8.2% in one day. Two rules give a signal, a share that is already owned is skipped, and every open trade gets its next order.</figcaption>
+    </figure>
+    <figure id="sheet-buy-list" data-tab="buy list">
+      <div class="screen"><img src="images/psx-trading-toolkit/buy-list.webp" width="1600" height="1000" loading="lazy" alt="Excel report with the buy list: 13 shares with last close, two-day change, volatility, highest limit price, number of shares and the rule in words"></div>
+      <figcaption>The same signals in Excel: the calmest shares first, each with its highest limit price, the number of shares for the money in the account, and the rule in words. Below it, every signal of the last 24 months with its result.</figcaption>
+    </figure>
+    <figure id="sheet-ranking" data-tab="ranking">
+      <div class="screen"><img src="images/psx-trading-toolkit/ranking.webp" width="1600" height="1000" loading="lazy" alt="Excel sheet that ranks dividend payers by calm price, dividend yield and 12-month strength, with the action for each share"></div>
+      <figcaption>The long-term list: dividend payers ranked by calm price, dividend yield and 12-month strength, with a cap on shares from one sector.</figcaption>
+    </figure>
+    <figure id="sheet-company-check" data-tab="company check">
+      <div class="screen"><img src="images/psx-trading-toolkit/company-check.webp" width="1600" height="1000" loading="lazy" alt="Company report for Fauji Fertilizer: price chart with averages, earnings per share by year and the nine checks with their results"></div>
+      <figcaption>The quick check of a listed company: price trend, earnings by year, and nine checks with the value, the rule and the reason behind each one.</figcaption>
+    </figure>
+    <figure id="sheet-tester-report" data-tab="MetaTrader 5 report">
+      <div class="screen"><img src="images/psx-trading-toolkit/tester-report.webp" width="1600" height="1000" loading="lazy" alt="MetaTrader 5 Strategy Tester report: 656 trades, 76.68% with a profit, profit factor 1.69, with the balance curve"></div>
+      <figcaption>MetaTrader's own report for the Aggressive set, 2015 to 2026, on a test account in rupees. History quality reads 0% because MetaTrader wants a price for every minute, and the exchange publishes four prices a day.</figcaption>
+    </figure>
+  </div>
+  <p class="note">Real output of the tools. The signals are for a past trading day, with a sample account and invented holdings. They are not recommendations.</p>
+</section>
+
+<!-- ============ STRATEGIES ============ -->
+<section>
+  <div class="section-label">04 — The strategies</div>
+  <h2 class="section-title reveal">Buy calm shares in a panic, <em>own the steady ones</em>.</h2>
+  <div class="flows flows-first">
+    <div class="reveal">
+      <h3>Panic Rebound · days</h3>
+      <p>When the whole market drops sharply within two days, good shares fall with it, and many win back a part within
+      days. The rule buys a few of the calmest ones at the next opening and sells at a small fixed target, or after ten
+      trading days.</p>
+    </div>
+    <div class="reveal">
+      <h3>Steady Leaders · months to years</h3>
+      <p>Dividend payers with a calm price, a good yield and a strong year, bought with equal money and reviewed once a
+      quarter. Between the reviews nothing is sold.</p>
+    </div>
+    <div class="reveal">
+      <h3>Dip ladders · up to ten days</h3>
+      <p>After a sharp fall on quiet volume, two buy orders wait below the market, the second one lower than the first.
+      Each part has its own target. Whatever is left is sold after ten trading days.</p>
+    </div>
+    <div class="reveal">
+      <h3>Three levels of risk</h3>
+      <p>Low risk trades large dividend payers only. Balanced adds Panic Rebound. Aggressive adds more shares and larger
+      parts. The level is one word in the settings file.</p>
+    </div>
+  </div>
+
+  <figure class="chart reveal" id="chart-trade">
+    <figcaption><b>One finished trade: United Bank, April and May 2025</b><span>Daily candles, price in PKR. Two buy orders below the market, each sold about 5% higher.</span></figcaption>
+    <div class="plot" tabindex="0" role="img" aria-label="Candle chart of United Bank from 14 April to 6 May 2025. Signal on 28 April after a fall of 11.4% in five days. Buy 1 at 470.67 on 29 April, buy 2 at 447.14 on 30 April. Both sold on 2 May at 494.20 and 470.00."></div>
+    <noscript><img src="images/psx-trading-toolkit/example-trade.webp" width="1600" height="1000" alt="Candle chart of the United Bank trade with both purchases and both sales"></noscript>
+    <p class="note">A good example, not a typical week. Of the 529 sales of the Balanced set 78% made a profit, and the average loss is larger than the average gain.</p>
+  </figure>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section>
+  <div class="section-label">05 — Results</div>
+  <h2 class="section-title reveal">Twelve years, <em>all costs included</em>.</h2>
+  <p class="lead reveal">Every test runs from January 2015 to 11 December 2026 on official daily prices, and pays what a
+  real account pays: broker charges, slippage, settlement delay, dividend tax and capital gains tax.</p>
+
+  <figure class="chart reveal" id="chart-growth">
+    <figcaption><b>What PKR 1,000,000 became</b><span>Dip-ladder sets after all costs, week by week. The KSE-100 index is shown at year ends and without any costs. Log scale.</span></figcaption>
+    <div class="legend"><span><i style="background:#d08a3c"></i>Aggressive</span><span><i style="background:#4f94e0"></i>Balanced</span><span><i style="background:#1fa68a"></i>Low risk</span><span><i style="background:#8a8a95"></i>KSE-100 index</span></div>
+    <div class="plot" tabindex="0" role="img" aria-label="Line chart from 2015 to 2026. One million rupees became 5.89 million in the Aggressive set, 4.14 million in Balanced, 1.85 million in Low risk and 5.30 million in the KSE-100 index before costs. The table below has the yearly results."></div>
+    <noscript><img src="images/psx-trading-toolkit/growth.webp" width="1600" height="1000" alt="Line chart of the three sets and the KSE-100 index from 2015 to 2026"></noscript>
+  </figure>
+
+  <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Results of all tests">
+    <table class="results">
+      <thead><tr><th scope="col">Test</th><th scope="col">Return a year</th><th scope="col">Largest fall</th><th scope="col">Sales with a profit</th><th scope="col">MetaTrader&nbsp;5, a year</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Dip ladders, Low risk</th><td>5.3%</td><td>10.3%</td><td>77% of 318</td><td>5.5%</td></tr>
+        <tr><th scope="row">Dip ladders, Balanced</th><td>12.5%</td><td>16.4%</td><td>78% of 529</td><td>13.2%</td></tr>
+        <tr><th scope="row">Dip ladders, Aggressive</th><td>15.7%</td><td>18.4%</td><td>76% of 626</td><td>15.6%</td></tr>
+        <tr><th scope="row">Panic Rebound with Steady Leaders</th><td>15.1%</td><td>36%</td><td>–</td><td>17.2%</td></tr>
+        <tr class="ref"><th scope="row">KSE-100 index, before any costs</th><td>15.0%</td><td>48.5%</td><td>–</td><td>–</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Panic Rebound with Steady Leaders: average of three review calendars, with the largest fall of all three; MetaTrader ran the first calendar. MetaTrader knows no capital gains tax but charges more for every trade.</p>
+
+  <details class="more reveal">
+    <summary>Year by year, in percent</summary>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Yearly results in percent">
+      <table class="results small">
+        <thead><tr><th scope="col">Year</th><th scope="col">Low risk</th><th scope="col">Balanced</th><th scope="col">Aggressive</th><th scope="col">KSE-100</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">2015</th><td>+2.5</td><td>+20.3</td><td>+18.1</td><td>+2.1</td></tr>
+          <tr><th scope="row">2016</th><td>+1.9</td><td>+6.4</td><td>+2.7</td><td>+45.7</td></tr>
+          <tr><th scope="row">2017</th><td>+5.6</td><td>+5.6</td><td>+12.2</td><td>−15.3</td></tr>
+          <tr><th scope="row">2018</th><td>+8.0</td><td>+28.1</td><td>+35.3</td><td>−8.4</td></tr>
+          <tr><th scope="row">2019</th><td>+11.0</td><td>+6.7</td><td>+4.1</td><td>+9.9</td></tr>
+          <tr><th scope="row">2020</th><td>+5.5</td><td>+10.2</td><td>+12.1</td><td>+7.4</td></tr>
+          <tr><th scope="row">2021</th><td>+10.5</td><td>+16.9</td><td>+18.8</td><td>+1.9</td></tr>
+          <tr><th scope="row">2022</th><td>+2.2</td><td>+4.1</td><td>+4.7</td><td>−9.4</td></tr>
+          <tr><th scope="row">2023</th><td>+2.6</td><td>+9.6</td><td>+11.0</td><td>+54.5</td></tr>
+          <tr><th scope="row">2024</th><td>+6.9</td><td>+19.9</td><td>+12.4</td><td>+84.3</td></tr>
+          <tr><th scope="row">2025</th><td>+10.6</td><td>+9.0</td><td>+25.8</td><td>+51.2</td></tr>
+          <tr><th scope="row">2026</th><td>−3.1</td><td>+16.6</td><td>+40.5</td><td>−2.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">2026 until 11 December. The sets are after costs and tax, the index before costs.</p>
+  </details>
+
+  <h3 class="sub reveal">What the numbers do not say on their own</h3>
+  <ul class="highlights reveal">
+    <li><b>The index return with a smaller fall</b>Aggressive earned about as much as the index, after costs, and its largest fall was 18.4% instead of 48.5%. That smaller fall is the real result, not a higher return.</li>
+    <li><b>The index was faster in the boom</b>From 2023 to 2025 the KSE-100 rose 55%, 84% and 51% in a year. The three sets made between 3% and 26% in the same years, because on most days they hold mainly cash.</li>
+    <li><b>Tuned on the same years</b>About 110 ladder variants were compared on these prices. On shares that no test had used before, one of the ladder rules made 2.7% a year instead of 7.5%. Expect less than the table shows.</li>
+    <li><b>Many winners, larger losers</b>About three of four sales end with a profit, but in the MetaTrader report an average loss is almost twice an average gain. A high hit rate alone says nothing.</li>
+  </ul>
+</section>
+
+<!-- ============ PATTERN TEST ============ -->
+<section>
+  <div class="section-label">06 — What did not work</div>
+  <h2 class="section-title reveal">Twenty popular patterns, <em>one survivor</em>.</h2>
+  <p class="lead reveal">To see whether chart signals help at all, I tested 20 well-known patterns on 40 large companies over
+  twelve years and compared each one with all other days of the same company. A golden cross, an oversold RSI, a pullback to an average
+  or a bullish candle at a low: none of them showed a reliable edge after costs.</p>
+
+  <figure class="chart reveal" id="chart-patterns">
+    <figcaption><b>Average result after costs, compared with buying the same company on any other day</b><span>40 companies, 2015 to 2026. Only the market panic dip was reliable in both halves of the period and large enough to trade.</span></figcaption>
+    <div class="plot" tabindex="0" role="img" aria-label="Bar chart of 20 popular patterns. The market panic dip is 2.62 percentage points better than normal days and the only reliable one. The others lie between plus 1.80 and minus 0.77."></div>
+    <noscript><img src="images/psx-trading-toolkit/patterns.webp" width="1600" height="1000" alt="Bar chart of 20 popular patterns, the market panic dip far ahead"></noscript>
+    <p class="note">Grid trading was tested as well and dropped: 20 variants earned between −2.3% and +2.4% a year.</p>
+  </figure>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section>
+  <div class="section-label">07 — Architecture</div>
+  <h2 class="section-title reveal">Public data in, <em>a human decision out</em>.</h2>
+  <div class="diagram reveal">
+    <svg viewBox="0 0 1000 420" role="img" aria-label="Architecture: the daily market file, company pages and index pages of the exchange feed the Python toolkit. It keeps an adjusted price history, runs the rules and the backtest engine, the scanner and the company check, and writes an Excel report. The investor decides and trades by hand. The price history is also exported to MetaTrader 5, where Expert Advisors repeat the tests and the trades are compared one by one.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d4a574"/></marker>
+      </defs>
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#8a8a95">
+        <!-- public data -->
+        <rect x="16" y="30" width="244" height="362" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="32" y="56" fill="#d4a574" letter-spacing="1.5">PUBLIC PSX DATA</text>
+        <rect x="40" y="80" width="196" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="56" y="110" fill="#ededf0" font-size="14">Daily market file</text>
+        <text x="56" y="134">one file every evening</text>
+        <rect x="40" y="196" width="196" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="56" y="226" fill="#ededf0" font-size="14">Company pages</text>
+        <text x="56" y="250">results · payouts</text>
+        <rect x="40" y="304" width="196" height="64" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="56" y="330" fill="#ededf0" font-size="14">Index and screener</text>
+        <text x="56" y="352">members · sectors</text>
+
+        <!-- python toolkit -->
+        <rect x="340" y="30" width="308" height="362" fill="none" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+        <text x="356" y="56" fill="#d4a574" letter-spacing="1.5">PYTHON TOOLKIT</text>
+        <rect x="364" y="80" width="260" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="380" y="110" fill="#ededf0" font-size="14">Price history</text>
+        <text x="380" y="134">cached · adjusted for payouts</text>
+        <rect x="408" y="196" width="216" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="424" y="226" fill="#ededf0" font-size="14">Rules and backtests</text>
+        <text x="424" y="250">signals · costs · taxes</text>
+        <rect x="364" y="304" width="260" height="64" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="380" y="330" fill="#ededf0" font-size="14">Scanner and company check</text>
+        <text x="380" y="352">nine checks · red flags</text>
+
+        <!-- results -->
+        <text x="752" y="56" fill="#d4a574" letter-spacing="1.5">RESULT</text>
+        <rect x="752" y="80" width="232" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="768" y="110" fill="#ededf0" font-size="14">MetaTrader 5</text>
+        <text x="768" y="134">287 symbols · two EAs</text>
+        <rect x="752" y="196" width="232" height="76" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="768" y="226" fill="#ededf0" font-size="14">Excel report</text>
+        <text x="768" y="250">tomorrow's orders in words</text>
+        <rect x="752" y="304" width="232" height="64" fill="#131318" stroke="rgba(255,255,255,0.14)"/>
+        <text x="768" y="330" fill="#ededf0" font-size="14">The investor</text>
+        <text x="768" y="352">decides · trades by hand</text>
+
+        <!-- arrows -->
+        <g fill="none" stroke="#d4a574" stroke-width="1.5">
+          <line x1="236" y1="118" x2="360" y2="118" marker-end="url(#ah)"/>
+          <path d="M236 234 C 310 234, 290 326, 360 326" marker-end="url(#ah)"/>
+          <line x1="236" y1="346" x2="360" y2="346" marker-end="url(#ah)"/>
+          <line x1="516" y1="156" x2="516" y2="192" marker-end="url(#ah)"/>
+          <line x1="386" y1="156" x2="386" y2="300" marker-end="url(#ah)"/>
+          <line x1="624" y1="112" x2="748" y2="112" marker-end="url(#ah)"/>
+          <line x1="624" y1="234" x2="748" y2="234" marker-end="url(#ah)"/>
+          <path d="M628 214 C 706 214, 676 142, 748 142" marker-start="url(#ah)" marker-end="url(#ah)"/>
+          <path d="M624 336 C 700 336, 676 256, 748 256" marker-end="url(#ah)"/>
+          <line x1="868" y1="272" x2="868" y2="300" marker-end="url(#ah)"/>
+        </g>
+        <text x="664" y="102">export</text>
+        <text x="768" y="181" font-size="11">compared trade by trade</text>
+      </g>
+    </svg>
+  </div>
+  <div class="flows">
+    <div class="reveal">
+      <h3>Every evening</h3>
+      <p>After the close, one double-click fetches the new price file, brings the history up to date, applies the rules
+      and opens the report. Days that were missed are fetched as well.</p>
+    </div>
+    <div class="reveal">
+      <h3>Raw file → clean history</h3>
+      <p>On every ex-date the exchange prints a reference price. The gap to the last close reveals the dividend, the bonus
+      or the split, so about 3,200 daily files since 2014 become one adjusted price history without a paid data feed.</p>
+    </div>
+    <div class="reveal">
+      <h3>Rules → report</h3>
+      <p>The evening signals and the backtests share the same rules, and the signals were checked against the test day by day.
+      Each line of the report ends with the action in words: buy at the next opening, already owned, reserve, keep.</p>
+    </div>
+    <div class="reveal">
+      <h3>Python ↔ MetaTrader</h3>
+      <p>The same history goes into MetaTrader&nbsp;5 as custom symbols, where the Expert Advisors trade it on their own.
+      Then both trade lists are compared line by line.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESIGN ============ -->
+<section>
+  <div class="section-label">08 — Method</div>
+  <h2 class="section-title reveal">How the test <em>stays honest</em>.</h2>
+  <ol class="patterns reveal">
+    <li><b>No look into the future</b><span>Signals use prices up to the close. Orders fill at the next opening, or only when the price trades through the limit.</span></li>
+    <li><b>Written twice, compared trade by trade</b><span>Python and MetaTrader agree on share and purchase day in 323 of 324 Panic Rebound trades and 64 of 65 Steady Leaders trades.</span></li>
+    <li><b>Beaten by luck?</b><span>300 random versions traded the same days with shares drawn by lot. They made 1.4% a year on average; Panic Rebound beat every one of them.</span></li>
+    <li><b>Price limits by date</b><span>The daily limit was 5%, then 7.5%, now 10%. A share locked at its upper limit is not bought, one at its lower limit is not sold.</span></li>
+    <li><b>Real money rules</b><span>Whole shares, minimum charges per order, and sale money that can only be used again after settlement: two days until February 2026, one day since.</span></li>
+    <li><b>Taxes in the account</b><span>Dividend tax is taken from every payment, capital gains tax from the net gain of each tax year, as in a real account.</span></li>
+    <li><b>Both halves count</b><span>An idea has to work in the first half of the period and in the second. One lucky year is not enough.</span></li>
+    <li><b>Failed ideas are written down</b><span>Grids, tight stops, weekday effects, buying before dividends and trend filters were tested, and are listed with their results.</span></li>
+    <li><b>Small accounts are tested too</b><span>Whole shares and minimum charges change the result, so the tests were repeated with small and large accounts.</span></li>
+    <li><b>Reproducible</b><span>A clean copy of the project gives the same trades, the same falls and the same final values.</span></li>
+    <li><b>Read-only by design</b><span>The tools read public pages and files. There is no broker login in the code and no way to send an order to the exchange.</span></li>
+    <li><b>Made for daily use</b><span>A local cache, runs without internet on the last files, and settings that are created on the first run.</span></li>
+  </ol>
+</section>
+
+<!-- ============ TECHNOLOGY ============ -->
+<section>
+  <div class="section-label">09 — Technology</div>
+  <h2 class="section-title reveal">The <em>stack</em>.</h2>
+  <dl class="tech reveal">
+    <dt>Analysis</dt><dd class="tags"><span>Python 3</span><span>pandas</span><span>NumPy</span><span>Event-driven backtest engine</span><span>Portfolio simulation</span><span>Random control tests</span></dd>
+    <dt>Data</dt><dd class="tags"><span>Official PSX daily files</span><span>Requests</span><span>Beautiful Soup</span><span>Corporate action detection</span><span>Local cache</span><span>JSON settings</span></dd>
+    <dt>Reports</dt><dd class="tags"><span>openpyxl</span><span>Excel charts and formulas</span><span>Matplotlib</span><span>Telegram Bot API</span><span>Word guides</span></dd>
+    <dt>Trading platform</dt><dd class="tags"><span>MQL5</span><span>MetaTrader 5</span><span>Custom symbols</span><span>Expert Advisors</span><span>Strategy Tester</span></dd>
+    <dt>Delivery</dt><dd class="tags"><span>Windows start files</span><span>Git</span><span>Beginner guide</span><span>Strategy guides</span></dd>
+  </dl>
+</section>
+
+<!-- ============ CTA ============ -->
+<section>
+  <div class="cta reveal">
+    <div>
+      <h2>Have a trading idea that needs an honest test?</h2>
+      <p>I can test your rules with real costs, turn them into an Expert Advisor for MetaTrader&nbsp;5 or into a daily
+      signal tool with Excel reports, and tell you plainly when the numbers say no.</p>
+    </div>
+    <a class="button" href="index.html#contact">Contact me →</a>
+  </div>
+  <p class="note">A personal research project, not investment advice. Backtests describe the past; they are no promise for the future.</p>
+</section>
+
+<footer>
+  <div>Designed &amp; developed by Umair Ahmed · © 2026</div>
+  <div><a href="index.html">umair1611.github.io</a></div>
+  <div><a href="index.html#work">Back to all work ↑</a></div>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  // People who ask for less motion get the video paused with its controls shown.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+  // Screens: one tab per picture. Without JavaScript the screens stay listed one below the other.
+  (function () {
+    const sheet = document.querySelector('.sheet');
+    if (!sheet) return;
+    const panels = Array.from(sheet.querySelectorAll('figure[data-tab]'));
+    const strip = document.createElement('div');
+    strip.className = 'sheet-tabs';
+    strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', 'Screens of the toolkit');
+    const tabs = panels.map((panel, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = 'tab-' + panel.id;
+      tab.textContent = panel.dataset.tab;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: panels.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = (to + panels.length) % panels.length;
+        select(next);
+        tabs[next].focus();
+      });
+      strip.appendChild(tab);
+      return tab;
+    });
+    function select(i) {
+      tabs.forEach((tab, j) => {
+        tab.setAttribute('aria-selected', String(i === j));
+        tab.tabIndex = i === j ? 0 : -1;
+        panels[j].hidden = i !== j;
+      });
+      const tab = tabs[i];
+      if (tab.offsetLeft < strip.scrollLeft || tab.offsetLeft + tab.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = tab.offsetLeft - 16;
+      }
+    }
+    sheet.insertBefore(strip, panels[0]);
+    sheet.classList.add('js');
+    select(0);
+  })();
+</script>
+
+<script>
+/* Charts of the PSX page: plain SVG, drawn at the real width, so the text keeps its size on a phone. */
+const PSXCharts = (() => {
+  const C = { ink: '#ededf0', dim: '#9a9aa5', grid: 'rgba(255,255,255,0.07)', base: 'rgba(255,255,255,0.24)', bg: '#131318', gold: '#d08a3c', blue: '#4f94e0', teal: '#1fa68a', gray: '#8a8a95' };
+  const SETS = [['Aggressive', C.gold], ['Balanced', C.blue], ['Low risk', C.teal]];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DAY = 864e5, START = Date.UTC(2015, 0, 1);
+  const n1 = v => v.toFixed(1), money = k => k >= 1000 ? (k / 1000).toFixed(2) + 'M' : k + 'K';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const text = (x, y, s, o = {}) => `<text x="${n1(x)}" y="${n1(y)}" fill="${o.fill || C.dim}" font-size="${o.size || 12}"${o.anchor ? ` text-anchor="${o.anchor}"` : ''}${o.weight ? ` font-weight="${o.weight}"` : ''}${o.op != null ? ` opacity="${o.op}"` : ''}>${esc(s)}</text>`;
+  const line = (x1, y1, x2, y2, c, w = 1, d = '', op = 1) => `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''}${op < 1 ? ` opacity="${op}"` : ''}/>`;
+
+  /* ---- what one million became ---- */
+  function growth(d, w, h, p = 1) {
+    const narrow = w < 640, m = { l: 42, r: narrow ? 10 : 134, t: 10, b: 26 }, end = d.days[d.days.length - 1], span = 4382;
+    const X = t => m.l + (w - m.l - m.r) * t / span, lo = Math.log(850), hi = Math.log(7000), Y = v => m.t + (h - m.t - m.b) * (1 - (Math.log(v) - lo) / (hi - lo));
+    let s = '';
+    for (const v of [1000, 2000, 4000]) s += line(m.l, Y(v), w - m.r, Y(v), C.grid) + text(m.l - 8, Y(v) + 4, v / 1000 + 'M', { anchor: 'end' });
+    for (let y = 2015; y <= 2026; y += narrow ? 3 : 1) { const x = X((Date.UTC(y, 0, 1) - START) / DAY); s += text(x, h - 6, y, { anchor: y === 2015 ? 'start' : 'middle' }); }
+    s += line(m.l, h - m.b, w - m.r, h - m.b, C.base);
+    const now = end * p, kd = d.kseDays.filter(t => t <= now + .5);
+    if (kd.length > 1) s += `<polyline fill="none" stroke="${C.gray}" stroke-width="2" stroke-linejoin="round" points="${kd.map((t, i) => n1(X(t)) + ',' + n1(Y(d.kse[i]))).join(' ')}"/>`;
+    kd.forEach((t, i) => { s += `<circle cx="${n1(X(t))}" cy="${n1(Y(d.kse[i]))}" r="4" fill="${C.gray}" stroke="${C.bg}" stroke-width="2"/>`; });
+    const last = d.days.filter(t => t <= now).length;
+    for (const [k, c] of SETS.slice().reverse()) if (last) s += `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${n1(X(0))},${n1(Y(1000))} ${d[k].slice(0, last).map((v, i) => n1(X(d.days[i])) + ',' + n1(Y(v))).join(' ')}"/>`;
+    const ends = SETS.map(([k, c]) => [k, c, d[k][Math.max(0, last - 1)]]); if (p >= 1) ends.push(['KSE-100', C.gray, d.kse[d.kse.length - 1]]);
+    if (last && !narrow) {
+      const x = X(d.days[last - 1]), pos = ends.map(e => ({ e, y: Y(e[2]) })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < pos.length; i++) if (pos[i].y - pos[i - 1].y < 17) { const o = (17 - (pos[i].y - pos[i - 1].y)) / 2; pos[i - 1].y -= o; pos[i].y += o; }
+      for (const { e, y } of pos) s += `<circle cx="${n1(x)}" cy="${n1(Y(e[2]))}" r="4" fill="${e[1]}" stroke="${C.bg}" stroke-width="2"/>` + (p >= 1 || last > 40 ? `<text x="${n1(x + 11)}" y="${n1(y + 4)}" fill="${C.ink}" font-size="12.5">${e[0]}<tspan dx="7" fill="${C.dim}">${money(e[2])}</tspan></text>` : '');
+    }
+    return { svg: s, X, Y, m };
+  }
+
+  /* ---- twenty patterns ---- */
+  function patterns(rows, w, p = 1) {
+    const narrow = w < 640, rh = narrow ? 24 : 25, lab = narrow ? 168 : 262, m = { t: 6, b: 6 }, h = m.t + m.b + rh * rows.length, lo = -1.0, hi = 3.0, X = v => lab + 16 + (w - lab - 60) * (v - lo) / (hi - lo);
+    let s = '';
+    if (narrow) {                                                                      // phone: name and value above the bar
+      const rh = 42, h = m.t + m.b + rh * rows.length, X = v => w * (v + .9) / 3.6;
+      rows.forEach((r, i) => {
+        const y = m.t + rh * i, good = r[4] === 'reliable', a = X(0), b = X(r[1]), rr = Math.min(4, Math.abs(b - a)), t = y + 21, e = t + 10;
+        s += text(0, y + 14, r[0], { fill: good ? C.ink : C.dim, size: 13, weight: good ? 500 : 400 }) + text(w, y + 14, (r[1] > 0 ? '+' : r[1] < 0 ? '−' : '') + Math.abs(r[1]).toFixed(2) + '%', { anchor: 'end', fill: good ? C.ink : C.dim, size: 13 });
+        s += r[1] >= 0 ? `<path d="M${n1(a + 1)} ${t}H${n1(b - rr)}q${rr} 0 ${rr} ${rr}V${e - rr}q0 ${rr} -${rr} ${rr}H${n1(a + 1)}z" fill="${good ? C.gold : '#5d5d69'}"/>` : `<path d="M${n1(a - 1)} ${t}H${n1(b + rr)}q-${rr} 0 -${rr} ${rr}V${e - rr}q0 ${rr} ${rr} ${rr}H${n1(a - 1)}z" fill="#5d5d69"/>`;
+        s += line(a, t - 2, a, e + 2, C.base);
+      });
+      return { svg: s, h, rh, top: m.t };
+    }
+    rows.forEach((r, i) => {
+      const y = m.t + rh * i, q = Math.max(0, Math.min(1, p * (rows.length + 6) - i) / 1), v = r[1] * Math.min(1, q), a = X(0), b = X(v), good = r[4] === 'reliable', bh = 13, rr = Math.min(4, Math.abs(b - a));
+      const x1 = Math.min(a, b), x2 = Math.max(a, b), yy = y + (rh - bh) / 2;
+      s += text(lab, y + rh / 2 + 4, narrow && r[0].length > 25 ? r[0].slice(0, 24) + '…' : r[0], { anchor: 'end', fill: good ? C.ink : C.dim, size: narrow ? 11.5 : 13, weight: good ? 500 : 400 });
+      if (Math.abs(b - a) > .5) s += v >= 0 ? `<path d="M${n1(x1 + 1)} ${n1(yy)}H${n1(x2 - rr)}q${rr} 0 ${rr} ${rr}V${n1(yy + bh - rr)}q0 ${rr} -${rr} ${rr}H${n1(x1 + 1)}z" fill="${good ? C.gold : '#5d5d69'}"/>`
+        : `<path d="M${n1(x2 - 1)} ${n1(yy)}H${n1(x1 + rr)}q-${rr} 0 -${rr} ${rr}V${n1(yy + bh - rr)}q0 ${rr} ${rr} ${rr}H${n1(x2 - 1)}z" fill="#5d5d69"/>`;
+      if (q >= 1) s += text(r[1] >= 0 ? b + 7 : b - 7, y + rh / 2 + 4, (r[1] > 0 ? '+' : r[1] < 0 ? '−' : '') + Math.abs(r[1]).toFixed(2) + '%', { anchor: r[1] >= 0 ? 'start' : 'end', fill: good ? C.ink : C.dim, size: narrow ? 11 : 12 });
+    });
+    s += line(X(0), m.t, X(0), h - m.b, C.base);
+    return { svg: s, h, rh, top: m.t };
+  }
+
+  /* ---- one finished trade ---- */
+  const T = { sig: '2025-04-28', b1: ['2025-04-29', 470.67], b2: ['2025-04-30', 447.14], out: '2025-05-02', s1: 494.20, s2: 470.00 };
+  function trade(rows, w, h, p = 1) {
+    const narrow = w < 640, m = { l: 40, r: narrow ? 8 : 20, t: 14, b: 26 }, n = rows.length, bw = (w - m.l - m.r) / n, lo = 418, hi = 588, X = i => m.l + bw * (i + .5), Y = v => m.t + (h - m.t - m.b) * (1 - (v - lo) / (hi - lo)), at = d => rows.findIndex(r => r[0] === d);
+    let s = ''; const seen = p * (n + 3), cw = Math.min(24, bw * .56), on = d => seen >= at(d) + 1, fade = d => Math.max(0, Math.min(1, seen - at(d) - .6));
+    for (const v of [450, 500, 550]) s += line(m.l, Y(v), w - m.r, Y(v), C.grid) + text(m.l - 8, Y(v) + 4, v, { anchor: 'end' });
+    s += line(m.l, h - m.b, w - m.r, h - m.b, C.base);
+    rows.forEach((r, i) => {
+      if (!narrow || i % 3 === 0) s += text(X(i), h - 7, +r[0].slice(8) + (i === 0 || r[0].slice(8) < rows[i - 1][0].slice(8) || narrow ? ' ' + MONTHS[+r[0].slice(5, 7) - 1] : ''), { anchor: 'middle', size: 11.5 });
+      if (i >= seen) return;
+      const up = r[4] >= r[1], y1 = Y(Math.max(r[1], r[4])), y2 = Y(Math.min(r[1], r[4]));
+      s += line(X(i), Y(r[2]), X(i), y1, '#8a8a95', 1.5) + line(X(i), y2, X(i), Y(r[3]), '#8a8a95', 1.5);
+      s += `<rect x="${n1(X(i) - cw / 2)}" y="${n1(y1)}" width="${n1(cw)}" height="${n1(Math.max(2, y2 - y1))}" rx="1.5" fill="${up ? C.bg : '#6a6a75'}" stroke="#8a8a95" stroke-width="1.5"/>`;
+    });
+    const i1 = at(T.b1[0]), i2 = at(T.b2[0]), io = at(T.out), is = at(T.sig), sz = narrow ? 11 : 13;
+    const lab = (x, y, a, b, anchor, op) => text(x, y, a, { fill: C.ink, size: sz, anchor, op, weight: 500 }) + text(x, y + sz + 4, b, { size: sz - .5, anchor, op });
+    if (on(T.b1[0])) s += line(X(i1), Y(T.s1), X(Math.min(io, Math.max(i1, seen - 1))), Y(T.s1), C.gold, 1.5, '6 4');
+    if (on(T.b2[0])) s += line(X(i2), Y(T.s2), X(Math.min(io, Math.max(i2, seen - 1))), Y(T.s2), C.blue, 1.5, '6 4');
+    const dot = (x, y, c, o) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="6.5" fill="${c}" stroke="${C.bg}" stroke-width="2" opacity="${o}"/>`, sq = (x, y, c, o) => `<rect x="${n1(x - 6)}" y="${n1(y - 6)}" width="12" height="12" rx="2" fill="${c}" stroke="${C.bg}" stroke-width="2" opacity="${o}"/>`;
+    if (on(T.sig)) { const o = fade(T.sig), x = X(is) - (narrow ? 10 : 26), y = Y(narrow ? 440 : 452); s += line(X(is) - 3, Y(rows[is][4]) + 7, x + 2, y - sz - 2, C.base, 1, '', o) + lab(x, y, 'Signal after the close', narrow ? '−11.4% in 5 days' : '−11.4% in 5 days on quiet volume', 'end', o); }
+    if (on(T.b1[0])) { const o = fade(T.b1[0]), x = X(i1) + (narrow ? -4 : 8), y = Y(narrow ? 580 : 552); s += line(X(i1), Y(T.b1[1]) - 8, X(i1), y + sz + 10, C.base, 1, '', o) + dot(X(i1), Y(T.b1[1]), C.gold, o) + (narrow ? lab(w - 1, y, 'Buy 1: 470.67', '2% under the close', 'end', o) : lab(x, y, 'Buy 1 at 470.67', 'limit 2% below the close', 'middle', o)); }
+    if (on(T.b2[0])) { const o = fade(T.b2[0]), x = X(i2) + (narrow ? 8 : 18), y = Y(narrow ? 436 : 437); s += dot(X(i2), Y(T.b2[1]), C.blue, o) + (narrow ? lab(x, y, 'Buy 2', '447.14', 'start', o) : lab(x, y, 'Buy 2 at 447.14', '5% lower', 'start', o)); }
+    if (on(T.out)) { const o = fade(T.out), x = X(io) + (narrow ? 2 : 16), y = Y(narrow ? 536 : 531); s += line(X(io) + 5, Y(T.s1) - 8, x + 14, y + sz + 10, C.base, 1, '', o) + sq(X(io), Y(T.s1), C.gold, o) + sq(X(io), Y(T.s2), C.blue, o) + (narrow ? lab(w - 2, y, 'Both sold 2 May', '494.20 / 470.00', 'end', o) : lab(x - 10, y, 'Both sold on 2 May', 'at 494.20 and 470.00, +5% each', 'start', o)); }
+    return { svg: s, X, Y, bw, m };
+  }
+  return { C, SETS, MONTHS, START, DAY, money, growth, patterns, trade };
+})();
+
+/* Weekly account values in thousand rupees, year ends of the index, candles and pattern results. */
+const GROWTH = {"days":[1,8,15,22,29,36,43,50,57,64,71,78,85,92,99,106,113,119,127,134,141,148,155,162,169,176,183,190,196,204,211,218,224,232,239,246,253,260,265,274,281,288,294,302,309,316,323,330,337,344,351,356,365,371,379,386,393,399,407,414,420,428,435,442,449,456,463,470,477,484,491,498,505,512,519,526,533,540,546,550,561,568,575,582,589,596,603,610,617,623,630,638,645,652,659,666,673,680,687,694,701,708,715,722,729,736,743,750,757,764,771,778,785,792,799,806,813,820,827,834,841,848,855,862,869,876,883,890,897,903,911,918,925,932,939,946,953,960,967,973,981,988,995,1002,1009,1016,1023,1030,1037,1044,1051,1058,1064,1072,1079,1086,1093,1100,1107,1114,1121,1128,1135,1142,1149,1156,1163,1170,1176,1184,1191,1198,1205,1212,1219,1226,1233,1240,1247,1253,1260,1268,1275,1282,1289,1296,1303,1310,1317,1324,1331,1338,1345,1352,1357,1366,1373,1380,1387,1394,1401,1408,1415,1422,1429,1436,1443,1450,1457,1464,1471,1478,1485,1492,1499,1506,1513,1520,1527,1534,1541,1548,1555,1562,1569,1576,1583,1590,1597,1604,1610,1614,1625,1632,1639,1646,1653,1660,1667,1674,1681,1688,1695,1702,1709,1716,1723,1730,1737,1744,1751,1758,1765,1772,1779,1786,1793,1800,1807,1814,1821,1828,1835,1842,1849,1856,1863,1870,1877,1884,1891,1898,1905,1912,1919,1926,1933,1940,1946,1954,1961,1967,1975,1982,1989,1996,2003,2010,2017,2024,2031,2037,2045,2051,2059,2066,2073,2080,2087,2094,2101,2108,2115,2122,2128,2136,2143,2150,2157,2164,2171,2178,2184,2192,2199,2206,2213,2220,2226,2234,2241,2248,2255,2262,2269,2276,2283,2290,2297,2304,2311,2317,2332,2339,2346,2353,2360,2367,2374,2381,2388,2395,2402,2409,2416,2423,2430,2437,2444,2451,2458,2465,2472,2479,2486,2493,2500,2507,2514,2521,2528,2535,2542,2549,2556,2563,2570,2577,2584,2591,2598,2605,2612,2619,2626,2633,2640,2647,2654,2661,2668,2674,2682,2689,2696,2703,2710,2717,2724,2731,2738,2744,2752,2759,2766,2773,2780,2787,2794,2801,2808,2815,2822,2829,2836,2843,2850,2857,2864,2871,2878,2885,2892,2899,2906,2913,2920,2927,2934,2941,2948,2955,2962,2969,2976,2983,2990,2997,3004,3011,3018,3024,3031,3039,3046,3053,3060,3067,3074,3081,3088,3095,3099,3109,3116,3123,3129,3137,3144,3151,3158,3165,3172,3179,3186,3192,3200,3207,3214,3221,3228,3235,3242,3249,3256,3263,3270,3277,3284,3291,3298,3305,3312,3319,3326,3333,3340,3347,3354,3361,3368,3375,3381,3386,3396,3403,3410,3417,3424,3431,3438,3445,3452,3459,3466,3473,3480,3487,3494,3501,3508,3515,3522,3529,3536,3543,3550,3557,3564,3571,3578,3585,3592,3599,3606,3613,3620,3627,3634,3641,3648,3655,3662,3669,3676,3683,3690,3697,3704,3711,3718,3725,3732,3738,3746,3753,3760,3767,3774,3781,3788,3795,3802,3808,3816,3823,3830,3837,3844,3851,3858,3865,3872,3879,3886,3893,3900,3907,3914,3921,3928,3935,3942,3949,3956,3963,3970,3977,3984,3991,3998,4005,4012,4019,4026,4033,4040,4047,4054,4061,4068,4075,4082,4089,4095,4103,4110,4117,4124,4131,4137,4145,4152,4159,4166,4173,4180,4187,4192,4201,4208,4215,4222,4229,4236,4242,4250,4257,4264,4271,4278,4285,4292,4299,4306,4313,4320,4327,4334,4341,4348,4355,4362],"Aggressive":[1000,1000,1000,1000,1000,1000,992,968,967,963,973,950,877,958,966,966,966,966,966,984,984,984,984,984,984,984,984,984,984,984,996,1010,1010,1010,1068,1090,1136,1111,1144,1114,1114,1114,1114,1114,1114,1114,1114,1114,1165,1168,1168,1181,1181,1181,1079,1087,1134,1134,1134,1125,1112,1155,1154,1154,1154,1154,1154,1154,1154,1154,1154,1154,1154,1154,1164,1164,1164,1164,1170,1150,1150,1150,1150,1150,1150,1150,1150,1150,1150,1150,1150,1150,1150,1150,1160,1085,1214,1214,1214,1214,1214,1214,1214,1214,1214,1214,1214,1214,1214,1223,1236,1267,1267,1306,1337,1356,1356,1356,1356,1356,1430,1430,1430,1430,1430,1430,1423,1473,1475,1490,1482,1392,1386,1436,1436,1436,1447,1320,1282,1257,1262,1277,1277,1277,1298,1311,1311,1311,1297,1322,1322,1322,1322,1334,1320,1332,1362,1362,1362,1374,1374,1374,1374,1378,1387,1382,1352,1373,1373,1373,1373,1373,1373,1406,1403,1426,1421,1424,1462,1462,1462,1430,1525,1547,1581,1581,1581,1581,1581,1581,1592,1595,1595,1652,1652,1653,1588,1668,1738,1741,1736,1787,1791,1791,1791,1833,1844,1845,1845,1813,1885,1866,1866,1866,1866,1866,1869,1898,1892,1892,1851,1858,1752,1776,1854,1868,1872,1788,1576,1737,1737,1737,1764,1768,1745,1715,1707,1686,1721,1757,1771,1754,1826,1809,1860,1860,1860,1860,1860,1860,1860,1877,1877,1877,1877,1927,1927,1927,1927,1899,1925,1964,1986,1982,1975,2065,2044,2076,2063,1999,2123,2107,1961,1834,2021,2028,2028,2028,2028,2028,2087,2087,2087,2087,2087,2125,2125,2067,2067,1917,2058,1987,1987,1987,1987,1987,1987,1987,1987,1987,1906,2056,2011,2011,2011,2060,2031,2077,2150,2150,2150,2150,2150,2150,2150,2150,2163,2170,2170,2179,2227,2247,2265,2243,2329,2353,2357,2455,2430,2430,2417,2479,2541,2541,2541,2541,2541,2541,2470,2470,2470,2470,2431,2526,2541,2541,2541,2574,2606,2662,2376,2541,2558,2382,2252,2238,2238,2197,2292,2269,2307,2321,2506,2530,2553,2553,2553,2582,2584,2607,2607,2607,2607,2681,2679,2689,2734,2734,2734,2734,2734,2731,2726,2616,2535,2542,2542,2613,2613,2613,2596,2596,2596,2550,2580,2661,2661,2661,2661,2661,2661,2661,2661,2661,2661,2661,2661,2692,2733,2733,2733,2733,2717,2675,2642,2685,2673,2681,2681,2724,2809,2809,2809,2809,2809,2880,2891,2891,2891,2918,2918,2918,2918,2918,2918,2918,2918,2918,2918,2918,2918,2918,2918,2869,2869,2869,2869,2869,2889,2883,2879,2881,2984,3002,3002,3002,3002,3002,3002,3002,3002,3002,3002,3002,3002,3002,2944,2790,2966,3029,3029,3029,3025,2919,2942,2936,3117,3117,3117,3202,3202,3202,3202,3202,3202,3202,3202,3202,3202,3202,3202,3202,3232,3232,3232,3181,3181,3181,3264,3297,3269,3269,3331,3360,3360,3360,3388,3423,3431,3458,3518,3518,3339,3396,3404,3404,3496,3496,3494,3171,3281,3378,3292,3469,3451,3566,3540,3655,3647,3681,3843,3843,3843,3843,3843,3832,3875,3865,3908,3407,3644,3644,3644,3644,3644,3655,3719,3760,3818,3747,3761,3591,3965,3945,4167,4128,4046,4002,3768,3823,3959,4179,4497,4279,4197,4071,4237,4237,4267,4314,4526,4509,4178,4204,4202,4219,4277,4316,4515,4632,4661,4604,4434,4289,4160,4201,4191,4503,4503,4487,4631,4831,4854,4801,4806,4822,4822,4822,4822,4660,4786,4887,4916,5001,5001,5001,5001,5035,5035,5190,5320,5484,5484,5560,5534,5831,5863,5747,5826,5877,5886,5886,5890],"Balanced":[1000,1000,1000,1000,1000,1000,1000,1000,999,997,994,1008,911,1013,1031,1031,1031,1031,1031,1051,1051,1051,1051,1051,1051,1051,1043,1043,1043,1043,1056,1071,1071,1071,1128,1128,1168,1155,1170,1151,1151,1151,1151,1151,1151,1151,1151,1151,1201,1203,1203,1203,1203,1203,1170,1196,1221,1221,1221,1212,1194,1232,1230,1230,1230,1230,1230,1230,1230,1230,1230,1230,1230,1230,1236,1236,1236,1236,1242,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1218,1192,1280,1280,1280,1280,1280,1280,1280,1280,1280,1280,1280,1280,1280,1289,1304,1300,1300,1300,1300,1300,1300,1300,1300,1300,1317,1317,1317,1317,1317,1317,1314,1364,1365,1409,1402,1405,1417,1462,1462,1462,1473,1343,1299,1272,1278,1278,1278,1278,1300,1312,1312,1312,1299,1324,1324,1324,1324,1335,1325,1337,1352,1352,1352,1365,1365,1365,1365,1369,1377,1374,1360,1370,1370,1370,1370,1370,1370,1370,1369,1380,1379,1370,1438,1438,1438,1406,1500,1509,1535,1535,1535,1535,1535,1535,1540,1542,1542,1586,1586,1586,1550,1518,1656,1656,1656,1669,1673,1673,1673,1720,1737,1735,1735,1725,1761,1753,1753,1753,1753,1753,1754,1791,1788,1788,1769,1772,1722,1758,1797,1803,1805,1752,1626,1756,1756,1756,1777,1780,1764,1723,1715,1704,1722,1740,1756,1746,1808,1799,1824,1824,1824,1824,1824,1824,1824,1833,1833,1833,1833,1881,1881,1881,1881,1855,1854,1892,1913,1909,1895,1895,1876,1905,1894,1835,1948,1934,1800,1683,1846,1853,1853,1853,1853,1853,1867,1867,1867,1867,1867,1900,1900,1877,1877,1877,1877,1877,1877,1877,1877,1877,1877,1877,1877,1877,1822,1929,1920,1920,1920,2004,1979,1974,2036,2036,2036,2036,2036,2036,2036,2036,2036,2036,2036,2036,2036,2046,2046,2056,2102,2124,2127,2208,2186,2186,2186,2239,2285,2285,2285,2285,2285,2285,2224,2224,2224,2224,2224,2224,2224,2224,2224,2238,2238,2238,2167,2258,2259,2183,2077,2110,2110,2071,2155,2142,2154,2197,2351,2362,2379,2379,2379,2392,2394,2404,2404,2404,2404,2450,2448,2457,2485,2485,2485,2485,2485,2484,2481,2455,2412,2398,2398,2442,2442,2442,2412,2412,2412,2369,2404,2450,2450,2450,2450,2450,2450,2450,2450,2450,2450,2450,2450,2479,2516,2516,2516,2516,2502,2463,2444,2479,2477,2484,2484,2525,2603,2603,2603,2603,2603,2636,2641,2641,2641,2654,2654,2654,2654,2654,2654,2654,2654,2654,2654,2654,2654,2654,2654,2617,2617,2617,2617,2617,2635,2630,2626,2604,2698,2715,2715,2715,2715,2715,2715,2715,2715,2715,2715,2715,2715,2715,2689,2604,2715,2788,2788,2788,2788,2751,2795,2820,2980,2980,2980,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,3061,2997,2997,2997,3062,3065,3038,3038,3052,3052,3052,3052,3052,3052,3052,3052,3052,3052,3052,3052,3052,3052,3135,3135,3135,3163,3239,3299,3170,3386,3367,3404,3392,3447,3447,3447,3483,3483,3483,3483,3483,3473,3511,3511,3550,3238,3470,3470,3470,3470,3470,3470,3586,3497,3497,3497,3497,3497,3497,3497,3497,3497,3497,3497,3497,3497,3497,3497,3592,3592,3592,3562,3549,3549,3549,3549,3549,3549,3549,3549,3549,3549,3549,3561,3582,3592,3684,3635,3598,3616,3528,3497,3429,3689,3689,3689,3675,3790,3747,3705,3709,3722,3722,3722,3722,3699,3799,3880,3899,3952,3952,3952,3952,3952,3952,4020,4072,4094,4094,4151,4132,4114,4114,4138,4138,4138,4138,4138,4138],"Low risk":[1000,1000,1000,1000,1000,1000,1000,1000,999,997,994,994,991,1019,1019,1019,1019,1019,1019,1019,1019,1019,1019,1019,1019,1019,1016,1016,1016,1016,1016,1016,1016,1016,1028,1028,1035,1023,1037,1020,1020,1020,1020,1020,1020,1020,1020,1020,1023,1025,1025,1025,1025,1025,1005,1021,1029,1029,1029,1029,1031,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1050,1050,1050,1050,1050,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1045,1058,1058,1058,1058,1058,1058,1058,1058,1070,1094,1094,1090,1099,1105,1105,1105,1105,1103,1096,1080,1082,1082,1082,1082,1082,1082,1082,1082,1082,1082,1082,1082,1082,1082,1080,1091,1103,1103,1103,1103,1103,1103,1103,1103,1103,1101,1089,1098,1098,1098,1098,1098,1098,1098,1097,1106,1099,1092,1117,1117,1117,1117,1117,1116,1121,1121,1121,1121,1121,1121,1125,1126,1126,1134,1134,1134,1109,1096,1160,1160,1160,1160,1160,1160,1160,1175,1191,1191,1191,1176,1188,1182,1182,1182,1182,1182,1183,1176,1174,1174,1161,1164,1131,1154,1180,1184,1185,1167,1098,1204,1204,1204,1208,1210,1226,1231,1231,1223,1236,1249,1260,1253,1297,1291,1309,1309,1309,1309,1309,1309,1309,1315,1315,1315,1315,1315,1315,1315,1315,1315,1321,1321,1321,1321,1321,1321,1321,1353,1353,1352,1359,1383,1298,1268,1351,1351,1351,1351,1351,1351,1360,1360,1360,1360,1360,1360,1360,1336,1336,1336,1336,1336,1336,1336,1336,1336,1336,1336,1336,1336,1343,1375,1379,1379,1379,1388,1388,1389,1394,1394,1394,1394,1394,1394,1394,1394,1394,1394,1394,1394,1394,1401,1401,1419,1422,1422,1421,1435,1435,1435,1435,1435,1435,1435,1435,1435,1435,1435,1420,1420,1420,1420,1420,1420,1420,1420,1420,1429,1429,1429,1425,1476,1469,1460,1435,1432,1432,1432,1436,1422,1421,1457,1523,1530,1541,1541,1541,1550,1551,1557,1557,1557,1557,1587,1586,1587,1595,1595,1595,1595,1595,1594,1593,1568,1553,1553,1553,1567,1567,1567,1546,1546,1546,1551,1549,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1568,1556,1549,1569,1576,1575,1575,1572,1582,1582,1582,1582,1582,1602,1605,1605,1605,1612,1612,1612,1612,1612,1612,1612,1612,1612,1612,1612,1612,1612,1612,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1602,1587,1554,1618,1654,1654,1654,1654,1654,1654,1646,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1692,1692,1692,1700,1700,1700,1700,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1708,1729,1729,1729,1734,1770,1770,1789,1783,1812,1812,1812,1831,1831,1831,1831,1831,1831,1831,1827,1842,1773,1951,1951,1951,1951,1951,1951,1951,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1912,1919,1930,1935,1936,1894,1833,1839,1830,1796,1802,1801,1801,1801,1794,1817,1817,1817,1817,1817,1817,1817,1817,1817,1817,1817,1819,1826,1826,1826,1826,1826,1826,1827,1833,1843,1843,1843,1843,1843,1843,1854,1854,1854,1854,1854,1854],"kseDays":[0,364,730,1095,1460,1825,2191,2556,2921,3286,3652,4017,4362],"kse":[1000,1021,1488,1260,1154,1268,1362,1388,1258,1944,3583,5417,5303]};
+const TRADE = [["2025-04-14",444.99,479.0,444.98,472.64],["2025-04-15",474.0,482.0,472.7,475.06],["2025-04-16",481.0,519.0,449.0,479.18],["2025-04-17",478.77,498.95,474.0,495.2],["2025-04-18",498.0,544.72,496.0,542.77],["2025-04-21",548.5,580.0,548.0,552.11],["2025-04-22",554.99,554.99,522.0,530.04],["2025-04-23",530.2,547.97,516.0,518.74],["2025-04-24",505.0,528.9,496.51,511.52],["2025-04-25",512.49,523.5,502.0,507.77],["2025-04-28",500.0,504.9,477.77,480.28],["2025-04-29",475.6,483.99,468.5,475.13],["2025-04-30",465.05,484.0,428.01,461.04],["2025-05-02",470.0,505.0,470.0,498.06],["2025-05-05",502.0,510.0,483.0,487.26],["2025-05-06",487.26,511.9,487.26,490.61]];
+const PATTERNS = [["Market panic dip",2.62,410,83.2,"reliable"],["New 1-year high",1.8,564,53.0,"no reliable edge"],["Turn of the month",0.95,5719,49.5,"too small to trade, useful to time a purchase"],["Own crash, calm market",0.82,305,49.5,"no reliable edge"],["Breakout from a tight range",0.77,421,47.7,"no reliable edge"],["Death cross",0.71,302,52.6,"no reliable edge"],["Two weeks before the ex-dividend date",0.65,697,51.6,"no reliable edge"],["Golden cross",0.32,286,49.0,"no reliable edge"],["Three red days in an uptrend",0.3,3062,46.2,"no reliable edge"],["Heavy buying",0.29,1819,42.5,"no reliable edge"],["RSI 2 below 10 in an uptrend",0.24,2836,46.6,"no reliable edge"],["Opening gap down 2%+",0.19,2338,48.4,"no reliable edge"],["RSI 14 below 30",-0.1,1384,45.2,"no reliable edge"],["Pullback to the 20-day average",-0.14,1639,44.7,"no reliable edge"],["Bought on the ex-dividend date",-0.21,681,47.3,"no reliable edge"],["Lower Bollinger band in an uptrend",-0.21,896,45.3,"no reliable edge"],["Hammer at a 20-day low",-0.36,755,43.6,"no reliable edge"],["Bounce at 60-day support",-0.51,1523,43.3,"no reliable edge"],["Pullback to the 50-day average",-0.64,908,41.6,"no reliable edge"],["Bullish engulfing at a 20-day low",-0.77,577,43.5,"no reliable edge"]];
+
+/* Draws the three charts at the width of the page and adds the readout under the pointer. Arrow keys work as well. */
+(() => {
+  const C = PSXCharts.C, NS = 'http://www.w3.org/2000/svg', day = (iso) => +iso.slice(8) + ' ' + PSXCharts.MONTHS[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4);
+  const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
+  const minus = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+
+  function chart(id, spec) {
+    const plot = document.querySelector('#' + id + ' .plot'); if (!plot) return;
+    const svg = document.createElementNS(NS, 'svg'), tip = el('div'); tip.className = 'tip'; svg.setAttribute('aria-hidden', 'true'); plot.append(svg, tip);
+    let g, w = 0, at = -1;
+    const draw = () => {
+      const n = plot.clientWidth; if (!n || n === w) return; w = n;
+      g = spec.draw(w); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + g.h); svg.setAttribute('height', g.h);
+      svg.innerHTML = g.svg + '<g class="hover"></g>'; at = -1; tip.classList.remove('on');
+    };
+    const show = (i) => {
+      if (i < 0 || i >= spec.count) return; at = i; const r = spec.read(i, g); svg.lastChild.innerHTML = r.mark; tip.replaceChildren();
+      tip.append(el('div', '', r.title));
+      for (const [color, value, name] of r.rows) { const row = el('div'); if (color) row.append(el('i', 'background:' + color)); row.append(el('b', '', value), document.createTextNode(name)); tip.append(row); }
+      tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = r.x + 16; if (x + tw > w) x = Math.max(0, r.x - tw - 16);
+      tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(Math.max(0, Math.min(g.h - th, r.y))) + 'px)';
+    };
+    const hide = () => { at = -1; tip.classList.remove('on'); if (svg.lastChild) svg.lastChild.innerHTML = ''; };
+    const move = (e) => { const b = svg.getBoundingClientRect(), i = spec.find((e.clientX - b.left) * w / b.width, (e.clientY - b.top) * g.h / b.height, g); i === null ? hide() : show(i); };
+    svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', hide); plot.addEventListener('blur', hide);
+    plot.addEventListener('keydown', (e) => {
+      const s = { ArrowRight: spec.step, ArrowDown: spec.step, ArrowLeft: -spec.step, ArrowUp: -spec.step }[e.key];
+      if (e.key === 'Escape') return hide(); if (!s) return; e.preventDefault(); show(at < 0 ? (s > 0 ? 0 : spec.count - 1) : Math.max(0, Math.min(spec.count - 1, at + s)));
+    });
+    draw(); new ResizeObserver(draw).observe(plot);
+  }
+
+  chart('chart-growth', {
+    count: GROWTH.days.length, step: 4,
+    draw: (w) => { const h = w < 640 ? 320 : 460; return Object.assign(PSXCharts.growth(GROWTH, w, h), { h }); },
+    find: (x, y, g) => { const d = (x - g.X(0)) / (g.X(1) - g.X(0)); if (x < g.m.l - 6) return null; let lo = 0, hi = GROWTH.days.length - 1; if (d > GROWTH.days[hi] + 60) return null; while (lo < hi) { const m = (lo + hi) >> 1; GROWTH.days[m] < d ? lo = m + 1 : hi = m; } return lo > 0 && d - GROWTH.days[lo - 1] < GROWTH.days[lo] - d ? lo - 1 : lo; },
+    read: (i, g) => {
+      const t = GROWTH.days[i], x = g.X(t), k = GROWTH.kseDays.filter((q) => q <= t + 3).length - 1, date = new Date(PSXCharts.START + t * PSXCharts.DAY).toISOString().slice(0, 10), year = k < 12 ? 'end of ' + (2014 + k) : '11 Dec 2026';
+      let s = '<line x1="' + x + '" x2="' + x + '" y1="' + g.m.t + '" y2="' + (g.h - g.m.b) + '" stroke="' + C.base + '"/>';
+      for (const [n, c] of PSXCharts.SETS) s += '<circle cx="' + x + '" cy="' + g.Y(GROWTH[n][i]) + '" r="4.5" fill="' + c + '" stroke="' + C.bg + '" stroke-width="2"/>';
+      const rows = PSXCharts.SETS.map(([n, c]) => [c, PSXCharts.money(GROWTH[n][i]), n]); rows.push([C.gray, PSXCharts.money(GROWTH.kse[k]), 'KSE-100, ' + year]);
+      return { x, y: 14, title: day(date), rows, mark: s };
+    },
+  });
+
+  chart('chart-trade', {
+    count: TRADE.length, step: 1,
+    draw: (w) => { const h = w < 640 ? 330 : 470; return Object.assign(PSXCharts.trade(TRADE, w, h), { h }); },
+    find: (x, y, g) => { const i = Math.floor((x - g.m.l) / g.bw); return i < 0 || i >= TRADE.length ? null : i; },
+    read: (i, g) => { const r = TRADE[i], x = g.X(i); return { x: x + g.bw / 2 - 8, y: 14, title: day(r[0]), rows: [['', r[1].toFixed(2), 'open'], ['', r[2].toFixed(2), 'high'], ['', r[3].toFixed(2), 'low'], ['', r[4].toFixed(2), 'close']], mark: '<rect x="' + (x - g.bw / 2 + 2) + '" y="' + g.m.t + '" width="' + (g.bw - 4) + '" height="' + (g.h - g.m.t - g.m.b) + '" fill="rgba(255,255,255,0.05)"/>' }; },
+  });
+
+  chart('chart-patterns', {
+    count: PATTERNS.length, step: 1,
+    draw: (w) => PSXCharts.patterns(PATTERNS, w),
+    find: (x, y, g) => { const i = Math.floor((y - g.top) / g.rh); return i < 0 || i >= PATTERNS.length ? null : i; },
+    read: (i, g) => { const r = PATTERNS[i], w = svgWidth(); return { x: w * 0.5, y: g.top + g.rh * (i + 1) + 4, title: r[0], rows: [['', minus(r[1], 2) + '%', 'against other days'], ['', r[3].toFixed(0) + '%', 'ended with a profit'], ['', r[2].toLocaleString('en-US'), 'events'], ['', r[4] === 'reliable' ? 'Reliable' : r[4] === 'no reliable edge' ? 'No reliable edge' : 'Too small to trade', '']], mark: '<rect x="0" y="' + (g.top + g.rh * i) + '" width="' + w + '" height="' + g.rh + '" fill="rgba(255,255,255,0.05)"/>' }; },
+  });
+  function svgWidth() { return document.querySelector('#chart-patterns .plot').clientWidth; }
+})();
+</script>
+</body>
+</html>
